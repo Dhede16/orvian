@@ -192,7 +192,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               }
             },
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'toggle_priority', child: Text('Tandai / Lepas Prioritas BEM')),
+              PopupMenuItem(value: 'toggle_priority', child: Text('Tandai / Lepas Prioritas Organisasi')),
               PopupMenuItem(value: 'status_live', child: Text('Set Status: Sedang Berlangsung')),
               PopupMenuItem(value: 'status_done', child: Text('Set Status: Selesai')),
               PopupMenuItem(value: 'delete', child: Text('Hapus / Batalkan Event')),

@@ -102,7 +102,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
       return;
     }
     final titleCtrl = TextEditingController();
-    final roomCtrl = TextEditingController(text: 'Ruang Rapat BEM FT');
+    final roomCtrl = TextEditingController(text: 'Ruang Rapat UKM OLAHRAGA');
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -247,7 +247,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
     final codeCtrl = TextEditingController(text: 'IN-0${state.inventory.length + 1}');
     final nameCtrl = TextEditingController();
     final unitsCtrl = TextEditingController(text: '2');
-    final locCtrl = TextEditingController(text: 'Gudang BEM FT');
+    final locCtrl = TextEditingController(text: 'Gudang UKM OLAHRAGA');
     String selectedCat = 'Elektronik';
 
     showDialog(
@@ -1042,7 +1042,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
           const SizedBox(height: 4),
 
           if (isBorrowed) ...[
-            Text('Peminjam: ${item.borrower ?? "Divisi BEM"}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+            Text('Peminjam: ${item.borrower ?? "Divisi UKM OLAHRAGA"}', style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

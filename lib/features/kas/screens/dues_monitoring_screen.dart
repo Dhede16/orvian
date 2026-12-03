@@ -413,7 +413,7 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () async {
-                        final msg = 'Halo ${member.name}, pengingat iuran kas wajib BEM FT sebesar ${currencyFormat.format(member.amount)} (${member.unpaidMonths} bulan). Mohon segera konfirmasi ke Bendahara ya!';
+                        final msg = 'Halo ${member.name}, pengingat iuran kas wajib ${AppState().currentOrg} sebesar ${currencyFormat.format(member.amount)} (${member.unpaidMonths} bulan). Mohon segera konfirmasi ke Bendahara ya!';
                         final ok = await WaLauncherService.openWhatsApp(phone: member.phone, message: msg);
                         if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(

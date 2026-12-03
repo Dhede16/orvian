@@ -211,14 +211,14 @@ class _EventListScreenState extends State<EventListScreen> {
                   // 4. Event Prioritas BEM
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
+                    children: [
                       Row(
                         children: [
-                          Icon(Icons.star_rounded, size: 18, color: Color(0xFFD97706)),
-                          SizedBox(width: 6),
+                          const Icon(Icons.star_rounded, size: 18, color: Color(0xFFD97706)),
+                          const SizedBox(width: 6),
                           Text(
-                            'Event Prioritas BEM',
-                            style: TextStyle(
+                            'Event Prioritas ${state.currentOrg}',
+                            style: const TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
                               color: AppColors.textPrimary,
@@ -226,7 +226,7 @@ class _EventListScreenState extends State<EventListScreen> {
                           ),
                         ],
                       ),
-                      Text(
+                      const Text(
                         'PRIORITAS UTAMA',
                         style: TextStyle(
                           fontSize: 11,

@@ -182,7 +182,7 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
                     children: [
                       _buildStep(title: 'Draf Divisi', isCompleted: activeProp.stage > 1, isActive: activeProp.stage == 1),
                       _buildStepLine(isCompleted: activeProp.stage > 1),
-                      _buildStep(title: 'Review BEM', isCompleted: activeProp.stage > 2, isActive: activeProp.stage == 2),
+                      _buildStep(title: 'Review Pengurus', isCompleted: activeProp.stage > 2, isActive: activeProp.stage == 2),
                       _buildStepLine(isCompleted: activeProp.stage > 2),
                       _buildStep(title: 'Pengesahan', isCompleted: activeProp.stage > 3, isActive: activeProp.stage == 3),
                       _buildStepLine(isCompleted: activeProp.stage > 3),
@@ -338,7 +338,7 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
             _buildFileCard(
               title: 'Proposal_LDKM_Final_v2.pdf',
               subtitle: '4.2 MB • Diperbarui 3 Nov 2025',
-              tag: 'Telah Ditandatangani Ketua BEM & Pembina',
+              tag: 'Telah Ditandatangani Ketua Organisasi & Pembina',
               tagColor: const Color(0xFF16A34A),
             ),
             const SizedBox(height: 8),

@@ -265,13 +265,13 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                 border: Border.all(color: const Color(0xFFFDE68A)),
               ),
               child: Row(
-                children: const [
-                  Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFD97706)),
-                  SizedBox(width: 6),
+                children: [
+                  const Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFD97706)),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Terkirim langsung via Notifikasi Aplikasi & WhatsApp BEM FT.',
-                      style: TextStyle(fontSize: 10.5, color: Color(0xFF92400E)),
+                      'Terkirim langsung via Notifikasi Aplikasi & WhatsApp ${AppState().currentOrg}.',
+                      style: const TextStyle(fontSize: 10.5, color: Color(0xFF92400E)),
                     ),
                   ),
                 ],

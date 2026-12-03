@@ -97,7 +97,7 @@ class OrganizationInfo {
         id: map['id'].toString(),
         name: map['name'].toString(),
         period: (map['period'] ?? '2025/2026').toString(),
-        inviteCode: (map['invite_code'] ?? 'BEMFT25').toString(),
+        inviteCode: (map['invite_code'] ?? 'UKMOLAHRAGA25').toString(),
         campus: (map['campus'] ?? 'Kampus Utama').toString(),
       );
 }
@@ -737,7 +737,7 @@ class InventoryItem {
         availableUnits: (map['available_units'] as num?)?.toInt() ?? 0,
         borrowedUnits: (map['borrowed_units'] as num?)?.toInt() ?? 0,
         condition: (map['condition'] ?? 'Baik').toString(),
-        location: (map['location'] ?? 'Gudang BEM FT').toString(),
+        location: (map['location'] ?? 'Gudang UKM OLAHRAGA').toString(),
         photoUrl: map['photo_url']?.toString(),
         isLocked: map['is_locked'] == true || map['is_locked'] == 1,
       );

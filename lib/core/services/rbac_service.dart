@@ -26,7 +26,7 @@ class RbacService {
   static String roleLabel(AppRole role) {
     switch (role) {
       case AppRole.admin:
-        return 'Admin / Ketua BEM';
+        return 'Admin / Ketua UKM OLAHRAGA';
       case AppRole.bendahara:
         return 'Bendahara';
       case AppRole.ketuaDivisi:

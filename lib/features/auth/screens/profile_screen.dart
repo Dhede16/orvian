@@ -74,7 +74,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
-                    'Hanya Admin / Ketua BEM yang dapat mengubah peran anggota atau menambah divisi.',
+                    'Hanya Admin / Ketua UKM OLAHRAGA yang dapat mengubah peran anggota atau menambah divisi.',
                     style: TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
                   ),
                 ),
@@ -138,7 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             setSheetState(() {});
                           },
                           itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'Admin / Ketua BEM', child: Text('Jadikan Admin / Ketua BEM')),
+                            PopupMenuItem(value: 'Admin / Ketua UKM OLAHRAGA', child: Text('Jadikan Admin / Ketua UKM OLAHRAGA')),
                             PopupMenuItem(value: 'Bendahara', child: Text('Jadikan Bendahara')),
                             PopupMenuItem(value: 'Ketua Divisi', child: Text('Jadikan Ketua Divisi')),
                             PopupMenuItem(value: 'Anggota', child: Text('Jadikan Anggota')),
@@ -166,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: selectedRole,
                   items: const [
-                    DropdownMenuItem(value: 'Admin / Ketua BEM', child: Text('Admin / Ketua BEM')),
+                    DropdownMenuItem(value: 'Admin / Ketua UKM OLAHRAGA', child: Text('Admin / Ketua UKM OLAHRAGA')),
                     DropdownMenuItem(value: 'Bendahara', child: Text('Bendahara')),
                     DropdownMenuItem(value: 'Ketua Divisi', child: Text('Ketua Divisi')),
                     DropdownMenuItem(value: 'Anggota', child: Text('Anggota')),

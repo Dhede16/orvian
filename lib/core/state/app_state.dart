@@ -29,7 +29,7 @@ class AppState extends ChangeNotifier {
     role: 'Ketua Pelaksana LDKM',
     division: 'Divisi PSDM',
     photoUrl: '',
-    accessLevel: 'Admin / Ketua BEM (Akses Penuh Event & Operasional)',
+    accessLevel: 'Admin / Ketua UKM OLAHRAGA (Akses Penuh Event & Operasional)',
   );
 
   String currentOrgId = 'org-bemft-2025';
@@ -868,7 +868,7 @@ class AppState extends ChangeNotifier {
     if (idx == -1) return;
     final p = proposals[idx];
     final nextStage = (p.stage + 1).clamp(1, 4);
-    const stageLabels = ['Draf Divisi', 'Review BEM', 'Pengesahan Dekanat', 'Pencairan / Selesai'];
+    const stageLabels = ['Draf Divisi', 'Review Pengurus', 'Pengesahan Dekanat', 'Pencairan / Selesai'];
     proposals[idx] = p.copyWith(
       stage: nextStage,
       status: stageLabels[nextStage - 1],

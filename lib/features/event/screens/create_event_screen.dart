@@ -134,7 +134,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
           children: [
             // Subtitle Description
             const Text(
-              'Data agenda akan otomatis disinkronkan ke kalender organisasi, sistem presensi, dan modul kas BEM.',
+              'Data agenda akan otomatis disinkronkan ke kalender organisasi, sistem presensi, dan modul kas organisasi.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.4),
             ),
             const SizedBox(height: 12),
@@ -238,7 +238,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Event Prioritas BEM  (EV-04)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF92400E))),
+                              Text('Event Prioritas Organisasi  (EV-04)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF92400E))),
                               Text('Prioritaskan notifikasi & persetujuan Dekanat', style: TextStyle(fontSize: 10.5, color: Color(0xFFB45309))),
                             ],
                           ),
@@ -369,7 +369,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Plafon anggaran BEM akan dialokasikan ke nomor akun divisi terkait.',
+                    'Plafon anggaran organisasi akan dialokasikan ke nomor akun divisi terkait.',
                     style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                   ),
                 ],

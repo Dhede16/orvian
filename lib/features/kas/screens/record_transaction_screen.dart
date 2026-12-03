@@ -192,16 +192,16 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                     child: const Icon(Icons.shield_rounded, color: Colors.white, size: 16),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'INTEGRITAS KEUANGAN BEM •',
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary),
+                          'INTEGRITAS KEUANGAN ${state.currentOrg.toUpperCase()} •',
+                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary),
                         ),
-                        SizedBox(height: 2),
-                        Text(
+                        const SizedBox(height: 2),
+                        const Text(
                           'Sistem mencatat transaksi secara append-only agar jejak audit tersimpan permanen dan aman.',
                           style: TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.35),
                         ),

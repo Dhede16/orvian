@@ -64,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!ok) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Kode undangan tidak ditemukan. Contoh kode aktif: BEMFT25 atau HMTIFT25.'),
+          content: Text('Kode undangan tidak ditemukan. Contoh kode aktif: UKMOLAHRAGA25.'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -91,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final nimCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
     final passCtrl = TextEditingController();
-    final codeCtrl = TextEditingController(text: 'BEMFT25');
+    final codeCtrl = TextEditingController(text: 'UKMOLAHRAGA25');
 
     showModalBottomSheet(
       context: context,
@@ -585,7 +585,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 1.2),
                         decoration: InputDecoration(
                           prefixIcon: const Icon(Icons.vpn_key_outlined, color: AppColors.textSecondary, size: 20),
-                          hintText: 'Contoh: BEMFT-2025',
+                          hintText: 'Contoh: UKMOLAHRAGA25',
                           filled: true,
                           fillColor: const Color(0xFFF1F5F9),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

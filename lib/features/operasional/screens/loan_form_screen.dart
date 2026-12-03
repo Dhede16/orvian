@@ -376,9 +376,9 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
-                        Text('Divisi Kominfo (Internal BEM)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                        Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary),
+                      children: [
+                        Text('Divisi Internal (${AppState().currentOrg})', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                        const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary),
                       ],
                     ),
                   ),
@@ -569,7 +569,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                       activeColor: AppColors.primary,
                       contentPadding: EdgeInsets.zero,
                       title: const Text(
-                        'Saya menyatakan bertanggung jawab penuh atas keutuhan aset selama periode peminjaman dan bersedia mengganti kerusakan sesuai SOP BEM.',
+                        'Saya menyatakan bertanggung jawab penuh atas keutuhan aset selama periode peminjaman dan bersedia mengganti kerusakan sesuai SOP organisasi.',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.35),
                       ),
                     ),

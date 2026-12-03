@@ -74,7 +74,7 @@ class AuthService {
     required String nim,
     required String email,
     required String password,
-    String inviteCode = 'BEMFT25',
+    String inviteCode = 'UKMOLAHRAGA25',
     String division = 'Divisi PSDM',
   }) async {
     final cleanName = name.trim();
@@ -204,7 +204,7 @@ class AuthService {
           nim: '256151002',
           email: '256151002@student.ac.id',
           role: 'Bendahara Umum',
-          division: 'Biro Keuangan BEM',
+          division: 'Biro Keuangan UKM OLAHRAGA',
           photoUrl: '',
           accessLevel: 'Bendahara (Modul Kas, Iuran & LPJ)',
         ),
@@ -244,7 +244,7 @@ class AuthService {
     }
     return const AuthResult(
       success: true,
-      message: 'Login lokal berhasil sebagai Ketua BEM / Pelaksana.',
+      message: 'Login lokal berhasil sebagai Ketua UKM OLAHRAGA.',
       user: UserProfile(
         id: 'demo-ketua',
         name: 'Dhede Febrian P.',
@@ -253,7 +253,7 @@ class AuthService {
         role: 'Ketua Pelaksana LDKM',
         division: 'Divisi PSDM',
         photoUrl: '',
-        accessLevel: 'Admin / Ketua BEM (Akses Penuh Organisasi)',
+        accessLevel: 'Admin / Ketua UKM OLAHRAGA (Akses Penuh Organisasi)',
       ),
     );
   }
