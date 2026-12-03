@@ -109,8 +109,8 @@ class _EventListScreenState extends State<EventListScreen> {
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
+                      children: [
+                        const Text(
                           'Manajemen Event',
                           style: TextStyle(
                             fontSize: 18,
@@ -118,10 +118,10 @@ class _EventListScreenState extends State<EventListScreen> {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
-                          'BEM FT Periode 2025/2026',
-                          style: TextStyle(
+                          '${state.currentOrg} • ${state.currentPeriod}',
+                          style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
                           ),

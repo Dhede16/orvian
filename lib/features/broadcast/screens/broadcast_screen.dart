@@ -114,13 +114,13 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text('Pusat Komunikasi', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                        Text('BEM Fakultas Teknik 2025', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                      ],
-                    ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Pusat Komunikasi', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                          Text(AppState().currentOrg, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                        ],
+                      ),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -172,7 +172,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                             child: const Text('B', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                           ),
                           const SizedBox(width: 8),
-                          const Text('BEM FT Official', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
+                          Text('${AppState().currentOrg} Official', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800)),
                         ],
                       ),
                       StatusBadge.red('Urgent / Penting'),

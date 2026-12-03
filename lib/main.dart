@@ -30,7 +30,7 @@ class OrvianApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ORVIAN - Sistem Manajemen BEM FT',
+      title: 'ORVIAN - Sistem Manajemen Organisasi Mahasiswa',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       home: const LoginScreen(),

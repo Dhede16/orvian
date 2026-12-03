@@ -169,7 +169,7 @@ class _KasScreenState extends State<KasScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          StatusBadge.amber('KAS BEM FT 2025'),
+                          StatusBadge.amber('KAS ${state.currentOrg.toUpperCase()}'),
                         const SizedBox(height: 4),
                         const Text(
                           'Laporan Kas',

@@ -63,7 +63,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                           ),
                           const SizedBox(height: 2),
                           const Text(
-                            'Siap memimpin koordinasi BEM hari ini?',
+                            'Siap memimpin koordinasi organisasi hari ini?',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,

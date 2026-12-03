@@ -16,6 +16,7 @@ class RbacService {
     }
     if (normalized.contains('admin') ||
         normalized.contains('ketua bem') ||
+        normalized.contains('ketua ukm') ||
         normalized.contains('ketua pelaksana')) {
       return AppRole.admin;
     }

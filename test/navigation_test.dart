@@ -6,6 +6,8 @@ void main() {
     await tester.pumpWidget(const OrvianApp());
     await tester.pumpAndSettle();
 
+    expect(find.text('Sistem Manajemen Organisasi Mahasiswa'), findsOneWidget);
+
     await tester.tap(find.text('Kode Undangan'));
     await tester.pumpAndSettle();
     expect(find.text('Kode Undangan Organisasi'), findsOneWidget);
@@ -18,6 +20,7 @@ void main() {
     await tester.tap(demoKetua);
     await tester.pumpAndSettle();
 
+    expect(find.text('UKM OLAHRAGA'), findsOneWidget);
     expect(find.text('TOTAL SALDO KAS AKTIF'), findsOneWidget);
 
     await tester.tap(find.text('Event'));

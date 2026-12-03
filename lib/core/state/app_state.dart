@@ -938,6 +938,22 @@ class AppState extends ChangeNotifier {
   }
 
   void switchDemoUser(String roleType) {
+    currentOrgId = 'org-ukm-olahraga';
+    currentOrg = 'UKM OLAHRAGA';
+    currentPeriod = '2025/2026';
+    currentInviteCode = 'UKMOLAHRAGA25';
+    if (!organizations.any((o) => o.id == currentOrgId)) {
+      organizations = [
+        const OrganizationInfo(
+          id: 'org-ukm-olahraga',
+          name: 'UKM OLAHRAGA',
+          period: '2025/2026',
+          inviteCode: 'UKMOLAHRAGA25',
+        ),
+        ...organizations,
+      ];
+    }
+
     if (roleType == 'ketua') {
       currentUser = const UserProfile(
         id: 'demo-ketua',
@@ -945,10 +961,10 @@ class AppState extends ChangeNotifier {
         nim: '256151011',
         email: '256151011@student.ac.id',
         phone: '081234567890',
-        role: 'Ketua Pelaksana LDKM',
-        division: 'Divisi PSDM',
+        role: 'Ketua UKM Olahraga',
+        division: 'Divisi Olahraga & Prestasi',
         photoUrl: '',
-        accessLevel: 'Admin / Ketua BEM (Akses Penuh)',
+        accessLevel: 'Admin / Ketua UKM (Akses Penuh)',
       );
     } else if (roleType == 'ketua_divisi') {
       currentUser = const UserProfile(
@@ -970,7 +986,7 @@ class AppState extends ChangeNotifier {
         email: '256151028@student.ac.id',
         phone: '081234567893',
         role: 'Anggota',
-        division: 'Divisi PSDM',
+        division: 'Divisi Olahraga & Prestasi',
         photoUrl: '',
         accessLevel: 'Anggota (Daftar Event, Pindai QR, Bayar Iuran, Pinjam Aset)',
       );
@@ -982,7 +998,7 @@ class AppState extends ChangeNotifier {
         email: '256151002@student.ac.id',
         phone: '081234567891',
         role: 'Bendahara Umum',
-        division: 'Biro Keuangan BEM',
+        division: 'Biro Keuangan UKM',
         photoUrl: '',
         accessLevel: 'Bendahara (Modul Kas, Iuran & LPJ)',
       );

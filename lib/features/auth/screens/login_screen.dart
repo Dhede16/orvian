@@ -230,7 +230,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Sistem Manajemen Pengurus BEM FT',
+                'Sistem Manajemen Organisasi Mahasiswa',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
@@ -425,7 +425,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  AppState().organizations.isEmpty ? 'Organisasi (Menunggu Sinkron)' : AppState().currentOrg,
+                                  AppState().organizations.isEmpty ? 'UKM OLAHRAGA (Demo)' : AppState().currentOrg,
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
