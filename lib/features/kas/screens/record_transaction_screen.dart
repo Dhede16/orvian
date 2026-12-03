@@ -17,14 +17,13 @@ class RecordTransactionScreen extends StatefulWidget {
 
 class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
   late int _selectedType; // 0: Pemasukan, 1: Pengeluaran, 2: Reimburse
-  final TextEditingController _amountController = TextEditingController(text: '450000');
-  final TextEditingController _notesController =
-      TextEditingController(text: 'Pembelian konsumsi snack rapat koordinasi panitia divisi.');
+  final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
 
   String _selectedCategory = 'Konsumsi Rapat';
   String _selectedAccount = 'Bank Mandiri (137-00-xxxx)';
-  String _selectedEvent = 'Latihan Dasar Kepemimpinan (LDKM) 2025';
-  String _receiptFilename = 'struk_alfa_12nov.jpg';
+  String? _selectedEvent;
+  String _receiptFilename = '';
   String? _receiptPath;
 
   final List<String> _categories = [
@@ -384,22 +383,25 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  DropdownButtonFormField<String>(
-                    initialValue: state.events.any((e) => e.title == _selectedEvent)
-                        ? _selectedEvent
-                        : state.events.first.title,
-                    isExpanded: true,
-                    items: state.events
-                        .map((e) => DropdownMenuItem(value: e.title, child: Text(e.title, overflow: TextOverflow.ellipsis)))
-                        .toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _selectedEvent = val);
-                    },
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.primary),
-                      isDense: true,
+                  if (state.events.isEmpty)
+                    const Text('Belum ada event terdaftar', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+                  else
+                    DropdownButtonFormField<String>(
+                      initialValue: state.events.any((e) => e.title == _selectedEvent)
+                          ? _selectedEvent
+                          : state.events.first.title,
+                      isExpanded: true,
+                      items: state.events
+                          .map((e) => DropdownMenuItem(value: e.title, child: Text(e.title, overflow: TextOverflow.ellipsis)))
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _selectedEvent = val);
+                      },
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.primary),
+                        isDense: true,
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 14),
 
                   const Text('Keterangan / Keperluan Transaksi', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
@@ -503,10 +505,13 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(_receiptFilename, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                              Text(
+                                _receiptFilename.isEmpty ? 'Belum ada nota dipilih' : _receiptFilename,
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                              ),
                               const SizedBox(height: 2),
                               Text(
-                                _receiptPath != null ? 'Foto terlampir • Siap sinkron Supabase' : '240 KB • Siap unggah',
+                                _receiptPath != null ? 'Foto terlampir • Siap sinkron Supabase' : 'Pilih foto nota dari galeri',
                                 style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                               ),
                             ],

@@ -1,10 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orvian/core/models/app_models.dart';
 import 'package:orvian/core/state/app_state.dart';
 
 void main() {
-  final state = AppState();
+  test('AppState starts empty when no database is connected', () {
+    final state = AppState();
+    expect(state.events, isEmpty);
+    expect(state.transactions, isEmpty);
+    expect(state.inventory, isEmpty);
+    expect(state.duesList, isEmpty);
+    expect(state.totalKas, 0);
+  });
 
   test('recordAttendance increments once and ignores duplicates', () {
+    final state = AppState();
+    state.openAttendanceSession(title: 'Rapat Uji', room: 'Ruang 1');
     final before = state.attendancePresent;
     state.recordAttendance('Test Anggota', 'Divisi Test');
     expect(state.attendancePresent, before + 1);
@@ -13,40 +23,58 @@ void main() {
   });
 
   test('borrowAsset decrements stock and returnAsset restores it', () {
-    final initial = state.inventory.firstWhere((item) => item.code == 'IN-04');
-    state.borrowAsset('IN-04', 1, borrower: 'Pengurus Test');
-    final borrowed = state.inventory.firstWhere((item) => item.code == 'IN-04');
-    expect(borrowed.availableUnits, initial.availableUnits - 1);
-    expect(borrowed.borrowedUnits, initial.borrowedUnits + 1);
+    final state = AppState();
+    state.addInventoryItem(
+      const InventoryItem(
+        code: 'IN-TEST-04',
+        name: 'Speaker Uji',
+        category: 'Sound System',
+        totalUnits: 2,
+        availableUnits: 2,
+        condition: 'Baik',
+        location: 'Gudang',
+      ),
+    );
 
-    state.borrowAsset('IN-04', 99);
-    expect(state.inventory.firstWhere((item) => item.code == 'IN-04').availableUnits,
-        borrowed.availableUnits);
+    state.borrowAsset('IN-TEST-04', 1, borrower: 'Pengurus Test');
+    final borrowed = state.inventory.firstWhere((item) => item.code == 'IN-TEST-04');
+    expect(borrowed.availableUnits, 1);
+    expect(borrowed.borrowedUnits, 1);
 
-    state.returnAsset('IN-04');
-    final returned = state.inventory.firstWhere((item) => item.code == 'IN-04');
-    expect(returned.availableUnits, initial.availableUnits);
-    expect(returned.borrowedUnits, initial.borrowedUnits);
+    state.borrowAsset('IN-TEST-04', 99);
+    expect(state.inventory.firstWhere((item) => item.code == 'IN-TEST-04').availableUnits, 1);
+
+    state.returnAsset('IN-TEST-04');
+    final returned = state.inventory.firstWhere((item) => item.code == 'IN-TEST-04');
+    expect(returned.availableUnits, 2);
+    expect(returned.borrowedUnits, 0);
   });
 
   test('dues payment transitions are reflected in state', () {
+    final state = AppState();
+    state.duesList = [
+      const MemberDues(
+        id: 'dues-rizky',
+        name: 'Rizky Ramadhan',
+        division: 'Divisi Minat & Bakat',
+        unpaidMonths: 2,
+        amount: 50000,
+        status: 'Menunggak',
+      ),
+      const MemberDues(
+        id: 'dues-nabila',
+        name: 'Nabila Putri',
+        division: 'Divisi Kominfo',
+        unpaidMonths: 1,
+        amount: 25000,
+        status: 'Verifikasi Struk',
+      ),
+    ];
+
     state.markDuesPaid('Rizky Ramadhan');
-    expect(
-      state.duesList.firstWhere((member) => member.name == 'Rizky Ramadhan').status,
-      'Lunas',
-    );
+    expect(state.duesList.firstWhere((m) => m.name == 'Rizky Ramadhan').status, 'Lunas');
 
     state.verifyDuesPayment('Nabila Putri');
-    expect(
-      state.duesList.firstWhere((member) => member.name == 'Nabila Putri').status,
-      'Lunas',
-    );
-  });
-
-  test('center event metrics are available for detail screen', () {
-    final event = state.events.firstWhere((item) => item.id == 'EV-LDKM');
-    expect(event.capacity, greaterThan(0));
-    expect(event.registered, lessThanOrEqualTo(event.capacity));
-    expect(event.budgetTarget, greaterThan(0));
+    expect(state.duesList.firstWhere((m) => m.name == 'Nabila Putri').status, 'Lunas');
   });
 }

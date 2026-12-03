@@ -16,13 +16,8 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
   int _selectedTarget = 2; // 0: Semua Anggota, 1: Pengurus & BPH, 2: Panitia LDKM '25, 3: Per Divisi
   int _selectedPriority = 0; // 0: Urgent, 1: Agenda, 2: Umum
 
-  final TextEditingController _titleController = TextEditingController(
-    text: 'Pengingat Rundown & Gladi Bersih LDKM 2025 Besok Sore',
-  );
-  final TextEditingController _contentController = TextEditingController(
-    text:
-        'Diberitahukan kepada seluruh koordinator divisi panitia LDKM 2025, gladi kotor dan finalisasi perlengkapan logistik akan diadakan pada: Hari: Jumat, 14 Nov 2025, Pukul: 16.00 WIB.',
-  );
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _contentController = TextEditingController();
 
   bool _pushEnabled = true;
   bool _waBotEnabled = true;

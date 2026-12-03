@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orvian/core/models/app_models.dart';
 import 'package:orvian/core/state/app_state.dart';
 import 'package:orvian/features/operasional/screens/loan_form_screen.dart';
 
 void main() {
   testWidgets('submitting a loan reduces available stock', (tester) async {
     final state = AppState();
-    final asset = state.inventory.firstWhere((item) => item.code == 'IN-01');
-    final before = asset.availableUnits;
+    const asset = InventoryItem(
+      code: 'IN-LOAN-01',
+      name: 'Proyektor Uji',
+      category: 'Elektronik',
+      totalUnits: 3,
+      availableUnits: 3,
+      condition: 'Baik',
+      location: 'Gudang',
+    );
+    state.addInventoryItem(asset);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -16,7 +25,7 @@ void main() {
             body: Center(
               child: ElevatedButton(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => LoanFormScreen(initialAsset: asset)),
+                  MaterialPageRoute(builder: (_) => const LoanFormScreen(initialAsset: asset)),
                 ),
                 child: const Text('open'),
               ),
@@ -40,8 +49,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      state.inventory.firstWhere((item) => item.code == 'IN-01').availableUnits,
-      before - 1,
+      state.inventory.firstWhere((item) => item.code == 'IN-LOAN-01').availableUnits,
+      2,
     );
   });
 }

@@ -36,11 +36,18 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
   }
 
   Future<void> _scanPresenceQr(AppState state) async {
+    final active = state.activeAttendanceSession;
+    if (active == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Belum ada sesi presensi yang sedang berlangsung.')),
+      );
+      return;
+    }
     final scanned = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         builder: (_) => QrScannerScreen(
           title: 'Pindai QR Presensi',
-          demoValue: state.activeAttendanceSession.qrToken,
+          demoValue: active.qrToken,
         ),
       ),
     );
@@ -446,7 +453,9 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  StatusBadge.amber('Sedang Berlangsung'),
+                  StatusBadge.amber(
+                    state.activeAttendanceSession == null ? 'Belum Ada Sesi' : 'Sedang Berlangsung',
+                  ),
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
@@ -460,7 +469,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
               const SizedBox(height: 10),
 
               Text(
-                state.activeAttendanceSession.title,
+                state.activeAttendanceSession?.title ?? 'Belum ada sesi presensi aktif',
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
               ),
               const SizedBox(height: 6),
@@ -471,10 +480,10 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Icon(Icons.schedule_rounded, size: 14, color: AppColors.textSecondary),
-                  Text(state.activeAttendanceSession.scheduleText, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(state.activeAttendanceSession?.scheduleText ?? '-', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                   const Text('•', style: TextStyle(color: AppColors.textSecondary)),
                   const Icon(Icons.meeting_room_outlined, size: 14, color: AppColors.textSecondary),
-                  Text(state.activeAttendanceSession.room, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(state.activeAttendanceSession?.room ?? '-', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ],
               ),
               const SizedBox(height: 14),
@@ -582,7 +591,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
                 children: [
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: _showQrSheet,
+                      onPressed: state.activeAttendanceSession == null ? null : _showQrSheet,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -652,7 +661,10 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
         ),
         const SizedBox(height: 12),
 
-        ...state.archivedAttendanceSessions.map(
+        if (state.archivedAttendanceSessions.isEmpty)
+          const Text('Belum ada arsip presensi.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+        else
+          ...state.archivedAttendanceSessions.map(
           (ses) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: _buildHistoryCard(

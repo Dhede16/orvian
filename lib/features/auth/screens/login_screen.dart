@@ -14,8 +14,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   int _selectedTab = 0; // 0: Masuk Akun, 1: Kode Undangan
   bool _obscurePassword = true;
-  final TextEditingController _emailController = TextEditingController(text: '256151011@student.ac.id');
-  final TextEditingController _passwordController = TextEditingController(text: 'PengurusFT2025!');
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _inviteController = TextEditingController();
 
   @override
@@ -423,18 +423,18 @@ class _LoginScreenState extends State<LoginScreen> {
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
+                              children: [
                                 Text(
-                                  'BEM Fakultas Teknik 2025',
-                                  style: TextStyle(
+                                  AppState().organizations.isEmpty ? 'Organisasi (Menunggu Sinkron)' : AppState().currentOrg,
+                                  style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
-                                SizedBox(height: 2),
-                                Text(
-                                  'Universitas FT • Kampus Utama',
+                                const SizedBox(height: 2),
+                                const Text(
+                                  'Mode Lokal SQLite / Supabase Cloud',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textSecondary,

@@ -597,7 +597,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  state.activeAttendanceSession.title,
+                                  state.activeAttendanceSession?.title ?? 'Belum ada sesi rapat aktif',
                                   style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w800,
@@ -611,7 +611,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        state.activeAttendanceSession.room,
+                                        state.activeAttendanceSession?.room ?? 'Buka sesi presensi di tab Operasional',
                                         style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -683,14 +683,16 @@ class _BerandaScreenState extends State<BerandaScreen> {
                         width: double.infinity,
                         height: 46,
                         child: ElevatedButton(
-                          onPressed: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (_) => const QrAttendanceSheet(),
-                            );
-                          },
+                          onPressed: state.activeAttendanceSession == null
+                              ? () => widget.onNavigateTab?.call(3)
+                              : () {
+                                  showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (_) => const QrAttendanceSheet(),
+                                  );
+                                },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFF59E0B),
                             foregroundColor: Colors.white,
@@ -726,200 +728,177 @@ class _BerandaScreenState extends State<BerandaScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    StatusBadge.amber('Segera Hadir • H-2'),
+                    StatusBadge.amber(state.events.isEmpty ? 'Belum Ada Agenda' : '${state.events.length} Agenda'),
                   ],
                 ),
                 const SizedBox(height: 12),
 
-                // Event Big Banner Card
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.border),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Photo Header
-                      Container(
-                        height: 140,
-                        width: double.infinity,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF1E3A8A), Color(0xFF1E293B)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                if (state.events.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(Icons.event_note_outlined, size: 32, color: AppColors.textSecondary),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Belum ada event tersinkron',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                         ),
-                        child: Stack(
-                          children: [
-                            Positioned.fill(
-                              child: Opacity(
-                                opacity: 0.35,
-                                child: Image.network(
-                                  'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => const SizedBox(),
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              top: 12,
-                              left: 12,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.1),
-                                      blurRadius: 4,
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  children: const [
-                                    Text('NOV', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                                    Text('15', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 12,
-                              left: 12,
-                              child: StatusBadge.blue('Forum Tertinggi'),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Hubungkan ke Supabase atau buat event baru di tab Event.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        ),
+                        const SizedBox(height: 12),
+                        ElevatedButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const CreateEventScreen()),
+                          ),
+                          icon: const Icon(Icons.add_rounded, size: 16),
+                          label: const Text('Buat Event Baru'),
+                        ),
+                      ],
+                    ),
+                  )
+                else ...[
+                  Builder(
+                    builder: (context) {
+                      final featuredEvent = state.events.firstWhere(
+                        (e) => e.isPriority,
+                        orElse: () => state.events.first,
+                      );
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.border),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
-                      ),
-
-                      // Event Content
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Musyawarah Besar Tahunan (MUBES XXVIII)',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            const Text(
-                              'Evaluasi LPJ BEM FT 2024/2025 dan regenerasi kepemimpinan mahasiswa.',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: AppColors.textSecondary,
-                                height: 1.35,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-
-                            // Time & Place Box
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF8FAFC),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.borderLight),
-                              ),
-                              child: Column(
+                        clipBehavior: Clip.antiAlias,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Row(
-                                    children: const [
-                                      Icon(Icons.schedule_rounded, size: 15, color: AppColors.primary),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Sabtu, 15 Nov 2025 • 09:00 WIB',
-                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    children: const [
-                                      Icon(Icons.meeting_room_outlined, size: 15, color: AppColors.primary),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Auditorium Gd. A Lt. 3',
-                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                                      ),
-                                    ],
-                                  ),
+                                  StatusBadge.blue(featuredEvent.category),
+                                  StatusBadge.amber(featuredEvent.status),
                                 ],
                               ),
-                            ),
-                            const SizedBox(height: 12),
-
-                            // Progress Kesiapan Panitia
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: const [
-                                Text('Kesiapan Panitia & Berkas', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                                Text('78% Siap', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: const LinearProgressIndicator(
-                                value: 0.78,
-                                minHeight: 6,
-                                backgroundColor: Color(0xFFE2E8F0),
-                                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-
-                            // CTA Button
-                            SizedBox(
-                              width: double.infinity,
-                              height: 44,
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => EventDetailScreen(event: state.events.first),
-                                    ),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              const SizedBox(height: 10),
+                              Text(
+                                featuredEvent.title,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Text(
-                                      'Lihat Detail & Rundown',
-                                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                              ),
+                              if (featuredEvent.description.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  featuredEvent.description,
+                                  style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary, height: 1.35),
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: AppColors.borderLight),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.schedule_rounded, size: 15, color: AppColors.primary),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(featuredEvent.dateText, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                        ),
+                                      ],
                                     ),
-                                    SizedBox(width: 6),
-                                    Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.meeting_room_outlined, size: 15, color: AppColors.primary),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(featuredEvent.location, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text('Kesiapan Panitia & Berkas', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                                  Text('${featuredEvent.readinessPercent}% Siap', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: featuredEvent.readinessPercent / 100,
+                                  minHeight: 6,
+                                  backgroundColor: const Color(0xFFE2E8F0),
+                                  valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 44,
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => EventDetailScreen(event: featuredEvent),
+                                      ),
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primary,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                  child: const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text('Lihat Detail & Rundown', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                                      SizedBox(width: 6),
+                                      Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                ),
+                ],
                 const SizedBox(height: 22),
 
                 // 6. LOGISTIK & ASET SECTION

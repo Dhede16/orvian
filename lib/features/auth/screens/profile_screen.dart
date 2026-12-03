@@ -388,11 +388,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 Row(
                   children: [
-                    _buildActivityStat('Rapat', '92%', '12/13 Hadir', Icons.meeting_room_outlined, const Color(0xFFEFF6FF), AppColors.primary),
+                    _buildActivityStat(
+                      'Rapat',
+                      '${(state.attendancePercent * 100).round()}%',
+                      '${state.attendancePresent}/${state.attendanceTotal} Hadir',
+                      Icons.meeting_room_outlined,
+                      const Color(0xFFEFF6FF),
+                      AppColors.primary,
+                    ),
                     const SizedBox(width: 8),
-                    _buildActivityStat('Iuran Kas', 'Lunas ✓', 'Nov 2025', Icons.payments_outlined, const Color(0xFFDCFCE7), const Color(0xFF16A34A)),
+                    _buildActivityStat(
+                      'Iuran Kas',
+                      state.duesList.isEmpty ? '-' : '${state.duesList.where((d) => d.status == 'Lunas').length}/${state.duesList.length}',
+                      state.duesPeriod,
+                      Icons.payments_outlined,
+                      const Color(0xFFDCFCE7),
+                      const Color(0xFF16A34A),
+                    ),
                     const SizedBox(width: 8),
-                    _buildActivityStat('Aset', '1 Unit', 'Epson EB-X', Icons.devices_other_rounded, const Color(0xFFEFF6FF), AppColors.primary),
+                    _buildActivityStat(
+                      'Aset',
+                      '${state.inventory.fold<int>(0, (s, i) => s + i.borrowedUnits)} Unit',
+                      'Dipinjam',
+                      Icons.devices_other_rounded,
+                      const Color(0xFFEFF6FF),
+                      AppColors.primary,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -442,14 +463,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Text('Total ${state.members.length} Pengurus Aktif', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                       const SizedBox(height: 12),
 
-                      ...state.members.take(4).map((m) {
-                        final initials = m.name.split(' ').map((e) => e[0]).take(2).join();
-                        final isMe = m.name == state.currentUser.name;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _buildMemberRow(initials, m.name, isMe ? 'Anda' : null, m.role, isMe),
-                        );
-                      }),
+                      if (state.members.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 12),
+                          child: Text('Belum ada data anggota tersinkron.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        )
+                      else
+                        ...state.members.take(4).map((m) {
+                          final initials = m.name.split(' ').where((e) => e.isNotEmpty).map((e) => e[0]).take(2).join();
+                          final isMe = m.name == state.currentUser.name;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _buildMemberRow(initials, m.name, isMe ? 'Anda' : null, m.role, isMe),
+                          );
+                        }),
                       const SizedBox(height: 4),
 
                       SizedBox(
@@ -563,7 +590,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      ...state.activityLogs.take(4).map(
+                      if (state.activityLogs.isEmpty)
+                        const Text('Belum ada aktivitas tercatat.', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary))
+                      else
+                        ...state.activityLogs.take(4).map(
                         (log) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Row(

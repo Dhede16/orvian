@@ -76,7 +76,8 @@ class _EventListScreenState extends State<EventListScreen> {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
-        final priorityEvent = state.events.firstWhere((e) => e.isPriority, orElse: () => state.events.first);
+        final priorityMatches = state.events.where((e) => e.isPriority).toList();
+        final EventItem? priorityEvent = priorityMatches.isNotEmpty ? priorityMatches.first : null;
         final query = _searchController.text.trim().toLowerCase();
         final statusFilter = ['Mendatang', 'Berlangsung', 'Selesai'][_selectedTab];
         final tabCounts = [
@@ -206,36 +207,37 @@ class _EventListScreenState extends State<EventListScreen> {
                 ),
                 const SizedBox(height: 18),
 
-                // 4. Event Prioritas BEM (LDKM 2025)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Row(
-                      children: [
-                        Icon(Icons.star_rounded, size: 18, color: Color(0xFFD97706)),
-                        SizedBox(width: 6),
-                        Text(
-                          'Event Prioritas BEM',
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                if (priorityEvent != null) ...[
+                  // 4. Event Prioritas BEM
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: const [
+                      Row(
+                        children: [
+                          Icon(Icons.star_rounded, size: 18, color: Color(0xFFD97706)),
+                          SizedBox(width: 6),
+                          Text(
+                            'Event Prioritas BEM',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'PRIORITAS UTAMA',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
-                        letterSpacing: 0.5,
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                      Text(
+                        'PRIORITAS UTAMA',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
 
                 // Priority Card
                 Container(
@@ -507,6 +509,7 @@ class _EventListScreenState extends State<EventListScreen> {
                     ],
                   ),
                 ),
+                ],
                 const SizedBox(height: 22),
 
                 // 5. Section Agenda Mendatang

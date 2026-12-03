@@ -272,7 +272,7 @@ class _KasScreenState extends State<KasScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Pembaruan otomatis per 12 Nov, 14:20 WIB',
+                        'Pembaruan: ${state.lastSync}',
                         style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.7)),
                       ),
                       const SizedBox(height: 14),
@@ -457,9 +457,9 @@ class _KasScreenState extends State<KasScreen> {
                                 Flexible(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: const [
-                                      Text('Iuran Wajib Anggota', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis),
-                                      Text('Bulan November • Rp 25.000/bln', style: TextStyle(fontSize: 11, color: AppColors.textSecondary), overflow: TextOverflow.ellipsis),
+                                    children: [
+                                      const Text('Iuran Wajib Anggota', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800), overflow: TextOverflow.ellipsis),
+                                      Text('${state.duesPeriod} • Rp ${state.duesMonthlyAmount}/bln', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary), overflow: TextOverflow.ellipsis),
                                     ],
                                   ),
                                 ),
@@ -646,7 +646,21 @@ class _KasScreenState extends State<KasScreen> {
                 const SizedBox(height: 12),
 
                 // Transaction Items List
-                ...filteredTransactions.map((tx) => _buildTransactionCard(tx)),
+                if (filteredTransactions.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Center(
+                      child: Text('Belum ada transaksi kas tercatat', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                    ),
+                  )
+                else
+                  ...filteredTransactions.map((tx) => _buildTransactionCard(tx)),
                 const SizedBox(height: 20),
 
                 // Catat Transaksi Baru Fixed / Floating Button

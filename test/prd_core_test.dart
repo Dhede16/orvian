@@ -86,8 +86,9 @@ void main() {
     expect(state.totalKas, initialKas - 50000);
 
     // 3. Closing session marks absent members Alpha
+    state.addMember(name: 'Anggota Alpha Uji', nim: '256151099', division: 'Divisi PSDM', role: 'Anggota');
     state.openAttendanceSession(title: 'Rapat Uji', room: 'Ruang Uji');
-    final sid = state.activeAttendanceSession.id;
+    final sid = state.activeAttendanceSession!.id;
     state.closeAttendanceSession(sid);
     expect(state.attendanceAlpha, greaterThan(0));
   });

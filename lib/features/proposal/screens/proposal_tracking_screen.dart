@@ -92,17 +92,49 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
-        final activeProp = state.proposals.isNotEmpty
-            ? state.proposals.first
-            : const ProposalItem(
-                id: 'PROP-DEFAULT',
-                title: 'Proposal Kegiatan LDKM 2025',
-                budget: 18500000,
-                stage: 3,
-                status: 'Pengesahan Dekanat',
-                deadline: '15 Nov 2025',
-                picName: 'Dhede Febrian P.',
-              );
+        if (state.proposals.isEmpty) {
+          return Scaffold(
+            backgroundColor: AppColors.background,
+            appBar: AppBar(
+              title: const Text('Pengajuan Surat & Proposal'),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              actions: [
+                IconButton(
+                  tooltip: 'Ajukan Proposal/LPJ Baru',
+                  icon: const Icon(Icons.add_circle_outline_rounded),
+                  onPressed: () => _showNewProposalDialog(state),
+                ),
+                const SizedBox(width: 8),
+              ],
+            ),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.description_outlined, size: 42, color: AppColors.textSecondary),
+                    const SizedBox(height: 10),
+                    const Text('Belum ada proposal atau LPJ', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 6),
+                    const Text('Ajukan proposal kegiatan atau LPJ baru untuk melacak tahap pengesahan.',
+                        textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                    const SizedBox(height: 14),
+                    ElevatedButton.icon(
+                      onPressed: () => _showNewProposalDialog(state),
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Ajukan Proposal / LPJ'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        final activeProp = state.proposals.first;
         return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

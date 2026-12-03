@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orvian/main.dart';
 
 void main() {
-  testWidgets('login leads to dashboard and all four tabs render', (tester) async {
+  testWidgets('demo ketua login leads to dashboard and all four tabs render with empty fallback', (tester) async {
     await tester.pumpWidget(const OrvianApp());
     await tester.pumpAndSettle();
 
@@ -12,9 +12,10 @@ void main() {
     await tester.tap(find.text('Masuk Akun'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Masuk ke Dashboard'));
+    final demoKetua = find.text('Demo Ketua');
+    await tester.ensureVisible(demoKetua);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Masuk ke Dashboard'));
+    await tester.tap(demoKetua);
     await tester.pumpAndSettle();
 
     expect(find.text('TOTAL SALDO KAS AKTIF'), findsOneWidget);

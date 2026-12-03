@@ -39,6 +39,24 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
   @override
   Widget build(BuildContext context) {
     final state = AppState();
+    final session = state.activeAttendanceSession;
+    if (session == null) {
+      return Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Belum ada sesi presensi aktif.', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            ElevatedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Tutup')),
+          ],
+        ),
+      );
+    }
 
     final minutes = (_secondsLeft ~/ 60).toString().padLeft(2, '0');
     final seconds = (_secondsLeft % 60).toString().padLeft(2, '0');
@@ -88,7 +106,7 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                state.activeAttendanceSession.title,
+                session.title,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -102,7 +120,7 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
                 const Icon(Icons.meeting_room_outlined, size: 14, color: AppColors.textSecondary),
                 const SizedBox(width: 6),
                 Text(
-                  state.activeAttendanceSession.room,
+                  session.room,
                   style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ],
@@ -169,7 +187,7 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
                 children: [
                   CustomQrWidget(
                     size: 210,
-                    data: '${state.activeAttendanceSession.qrToken}-${_secondsLeft ~/ 60}',
+                    data: '${session.qrToken}-${_secondsLeft ~/ 60}',
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -394,10 +412,10 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: state.activeAttendanceSession.qrToken));
+                      await Clipboard.setData(ClipboardData(text: session.qrToken));
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Kode sesi ${state.activeAttendanceSession.qrToken} disalin ke clipboard')),
+                        SnackBar(content: Text('Kode sesi ${session.qrToken} disalin ke clipboard')),
                       );
                     },
                     style: OutlinedButton.styleFrom(
@@ -438,7 +456,7 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
               height: 48,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  state.closeAttendanceSession(state.activeAttendanceSession.id);
+                  state.closeAttendanceSession(session.id);
                   Navigator.of(context).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(

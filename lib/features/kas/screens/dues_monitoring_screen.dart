@@ -292,7 +292,21 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
             const SizedBox(height: 16),
 
             // 4. Member List
-            ...filteredDues.map((member) => _buildMemberDuesCard(member)),
+            if (filteredDues.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 28),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: const Center(
+                  child: Text('Belum ada data tagihan iuran anggota', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
+                ),
+              )
+            else
+              ...filteredDues.map((member) => _buildMemberDuesCard(member)),
             const SizedBox(height: 24),
           ],
         ),
