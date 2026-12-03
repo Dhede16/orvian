@@ -1,0 +1,444 @@
+import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/status_badge.dart';
+
+class ProposalTrackingScreen extends StatefulWidget {
+  const ProposalTrackingScreen({super.key});
+
+  @override
+  State<ProposalTrackingScreen> createState() => _ProposalTrackingScreenState();
+}
+
+class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Pengajuan Surat & Proposal'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        actions: [
+          IconButton(icon: const Icon(Icons.more_vert_rounded), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.account_circle_outlined, size: 26), onPressed: () {}),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. Status Alur Pengesahan (Stepper)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Status Alur Pengesahan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                      StatusBadge.amber('Tahap 3 dari 4'),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  Row(
+                    children: [
+                      _buildStep(title: 'Draf Divisi', isCompleted: true, isActive: false),
+                      _buildStepLine(isCompleted: true),
+                      _buildStep(title: 'Review BEM', isCompleted: true, isActive: false),
+                      _buildStepLine(isCompleted: true),
+                      _buildStep(title: 'Pengesahan', isCompleted: false, isActive: true),
+                      _buildStepLine(isCompleted: false),
+                      _buildStep(title: 'Pencairan', isCompleted: false, isActive: false),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // 2. Batas Pengesahan Dekanat Card
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF2F2),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFFECACA)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: const BoxDecoration(color: Color(0xFFDC2626), shape: BoxShape.circle),
+                        child: const Icon(Icons.schedule_rounded, color: Colors.white, size: 16),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Batas Pengesahan Dekanat',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF991B1B)),
+                        ),
+                      ),
+                      StatusBadge.red('H-3 Kritis'),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Proposal LDKM 2025 membutuhkan tanda tangan Wakil Dekan III sebelum 15 Nov 2025 agar termin 1 anggaran (Rp 12.000.000) dapat dicairkan oleh Bendahara.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF7F1D1D), height: 1.35),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // 3. Detail Proposal Kegiatan
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: const [
+                      Text('Detail Proposal Kegiatan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                      Text('EV-09 / UM-05', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  const Text('JUDUL LENGKAP', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                  const SizedBox(height: 2),
+                  const Text(
+                    'Proposal Kegiatan Latihan Dasar Kepemimpinan Mahasiswa (LDKM) 2025',
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 12),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(10)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text('Entitas Pelaksana', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                              SizedBox(height: 2),
+                              Text('LDKM 2025 (PSDM)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(10)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text('Total RAB', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                              SizedBox(height: 2),
+                              Text('Rp 18.500.000', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)),
+                    child: Row(
+                      children: const [
+                        CircleAvatar(
+                          radius: 16,
+                          backgroundColor: AppColors.primaryLight,
+                          child: Icon(Icons.person, size: 18, color: AppColors.primary),
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Penanggung Jawab (PIC)', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                              Text('Dhede Febrian', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                              Text('Ketua Pelaksana LDKM', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.verified_user_rounded, color: AppColors.primary, size: 18),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 4. Berkas & Lampiran Resmi
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Text('Berkas & Lampiran Resmi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                Text('2 Dokumen Tersinkron', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            _buildFileCard(
+              title: 'Proposal_LDKM_Final_v2.pdf',
+              subtitle: '4.2 MB • Diperbarui 3 Nov 2025',
+              tag: 'Telah Ditandatangani Ketua BEM & Pembina',
+              tagColor: const Color(0xFF16A34A),
+            ),
+            const SizedBox(height: 8),
+            _buildFileCard(
+              title: 'Lembar_Pengesahan_Dekanat_Scan.pdf',
+              subtitle: '1.1 MB • Diunggah 4 Nov 2025',
+              tag: 'Menunggu Acc Dekanat',
+              tagColor: const Color(0xFFD97706),
+            ),
+            const SizedBox(height: 10),
+
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: OutlinedButton.icon(
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFEFF6FF), side: BorderSide.none),
+                icon: const Icon(Icons.upload_file_rounded, size: 18, color: AppColors.primary),
+                label: const Text('+ Unggah Revisi Berkas Terbaru', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Center(
+              child: Text('Format PDF / DOCX (Maksimal 10 MB)', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+            ),
+            const SizedBox(height: 16),
+
+            // 5. Catatan Reviewer
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          StatusBadge.blue('Reviewer BPH'),
+                          const SizedBox(width: 6),
+                          const Text('Fasha Luthfi (Sekum)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                      const Text('02 Nov 2025', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)),
+                    child: const Text(
+                      '"Perbaiki rincian anggaran konsumsi harian hari ke-2 pada lampiran 3."',
+                      style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: AppColors.textPrimary),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: const [
+                      Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF16A34A)),
+                      SizedBox(width: 6),
+                      Text('Sudah direvisi & diverifikasi oleh Fasha Luthfi', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF16A34A))),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // 6. Action CTA Buttons
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Pembaruan berkas dikirimkan ke Dekanat FT via email kampus!')),
+                  );
+                },
+                style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+                icon: const Icon(Icons.mark_email_read_outlined, size: 18),
+                label: const Text('Kirim Pembaruan ke Dekanat', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 44,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Membuka pesan WhatsApp reminder untuk Pembina & WD III...')),
+                  );
+                },
+                style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFFEF3C7), side: BorderSide.none),
+                icon: const Icon(Icons.chat_outlined, size: 16, color: Color(0xFFB45309)),
+                label: const Text('Reminder Pembina / WD III via WA', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF92400E))),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStep({required String title, required bool isCompleted, required bool isActive}) {
+    return Column(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isCompleted
+                ? const Color(0xFF16A34A)
+                : (isActive ? const Color(0xFFF59E0B) : const Color(0xFFE2E8F0)),
+          ),
+          child: Icon(
+            isCompleted ? Icons.check : (isActive ? Icons.more_horiz : Icons.circle),
+            size: 16,
+            color: isCompleted || isActive ? Colors.white : AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: isActive || isCompleted ? FontWeight.w700 : FontWeight.w500,
+            color: isActive ? AppColors.primary : AppColors.textSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStepLine({required bool isCompleted}) {
+    return Expanded(
+      child: Container(
+        height: 2,
+        color: isCompleted ? const Color(0xFF16A34A) : const Color(0xFFE2E8F0),
+        margin: const EdgeInsets.only(bottom: 16),
+      ),
+    );
+  }
+
+  Widget _buildFileCard({required String title, required String subtitle, required String tag, required Color tagColor}) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8)),
+                child: const Icon(Icons.picture_as_pdf_rounded, color: AppColors.primary, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    Text(subtitle, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              CircleAvatar(radius: 2.5, backgroundColor: tagColor),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(tag, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: tagColor)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: const Color(0xFFEFF6FF),
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                  ),
+                  icon: const Icon(Icons.remove_red_eye_outlined, size: 14, color: AppColors.primary),
+                  label: const Text('Pratinjau', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: const Color(0xFFEFF6FF),
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                  ),
+                  icon: const Icon(Icons.download_rounded, size: 14, color: AppColors.primary),
+                  label: const Text('Unduh', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
