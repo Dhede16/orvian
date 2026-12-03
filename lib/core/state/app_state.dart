@@ -50,8 +50,8 @@ class AppState extends ChangeNotifier {
   int totalKas = 0;
   int mandiriBalance = 0;
   int cashBalance = 0;
-  int monthlyIncome = 0;
-  int monthlyExpense = 0;
+  int totalIncome = 0;
+  int totalExpense = 0;
   int duesMonthlyAmount = 25000;
   String duesPeriod = '-';
 
@@ -207,8 +207,8 @@ class AppState extends ChangeNotifier {
     mandiriBalance = mandiri;
     cashBalance = cash;
     totalKas = mandiri + cash;
-    monthlyIncome = income;
-    monthlyExpense = expense;
+    totalIncome = income;
+    totalExpense = expense;
   }
 
   void _persistRow(String table, String id, Map<String, dynamic> data, {bool isDeleted = false}) {
@@ -473,7 +473,7 @@ class AppState extends ChangeNotifier {
     transactions.insert(0, item);
     if (item.type == 'in' || item.type == 'dues') {
       totalKas += item.amount;
-      monthlyIncome += item.amount;
+      totalIncome += item.amount;
       if (item.account.contains('Mandiri')) {
         mandiriBalance += item.amount;
       } else {
@@ -481,7 +481,7 @@ class AppState extends ChangeNotifier {
       }
     } else {
       totalKas -= item.amount;
-      monthlyExpense += item.amount;
+      totalExpense += item.amount;
       if (item.account.contains('Mandiri')) {
         mandiriBalance -= item.amount;
       } else {
@@ -764,7 +764,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void borrowAsset(
+  bool borrowAsset(
     String code,
     int units, {
     String? borrower,
@@ -773,7 +773,7 @@ class AppState extends ChangeNotifier {
     String? eventName,
   }) {
     final index = inventory.indexWhere((item) => item.code == code);
-    if (index == -1) return;
+    if (index == -1) return false;
 
     final item = inventory[index];
     if (item.isLocked ||
@@ -781,7 +781,7 @@ class AppState extends ChangeNotifier {
         item.condition == 'Hilang' ||
         units <= 0 ||
         units > item.availableUnits) {
-      return;
+      return false;
     }
 
     inventory[index] = InventoryItem(
@@ -817,6 +817,7 @@ class AppState extends ChangeNotifier {
     _persistRow('loans', loan.id, loan.toMap());
     _logActivity('Meminjam aset inventaris', '${item.name} ($units unit)');
     notifyListeners();
+    return true;
   }
 
   void returnAsset(String code, {String returnCondition = 'Baik'}) {
@@ -915,16 +916,18 @@ class AppState extends ChangeNotifier {
       waEnabled: waEnabled,
     );
     broadcasts.insert(0, item);
-    notifications.insert(
-      0,
-      AppNotificationItem(
-        id: 'NOTIF-${DateTime.now().millisecondsSinceEpoch}',
-        title: item.title,
-        body: '${item.target} • ${item.content}',
-        category: 'broadcast',
-        timeText: 'Baru saja',
-      ),
-    );
+    if (pushEnabled) {
+      notifications.insert(
+        0,
+        AppNotificationItem(
+          id: 'NOTIF-${DateTime.now().millisecondsSinceEpoch}',
+          title: item.title,
+          body: '${item.target} • ${item.content}',
+          category: 'broadcast',
+          timeText: 'Baru saja',
+        ),
+      );
+    }
     _persistRow('broadcasts', item.id, item.toMap());
     _logActivity('Mengirim broadcast pengumuman', '${item.title} -> $target');
     notifyListeners();

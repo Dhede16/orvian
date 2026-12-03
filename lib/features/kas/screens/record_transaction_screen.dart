@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/rbac_service.dart';
@@ -65,17 +66,23 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
           _receiptPath = picked.path;
         });
       }
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Menggunakan berkas nota lokal sementara.')),
+        SnackBar(content: Text('Gagal memilih nota: $error')),
       );
     }
   }
 
   void _saveTransaction() {
     final state = AppState();
-    final amt = int.tryParse(_amountController.text) ?? 450000;
+    final amt = int.tryParse(_amountController.text.trim());
+    if (amt == null || amt <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Masukkan nominal lebih dari Rp 0.')),
+      );
+      return;
+    }
     final accountLabel = _selectedAccount.contains('Mandiri') ? 'Bank Mandiri' : 'Kas Tunai';
 
     if (_selectedType == 2) {
@@ -134,7 +141,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppState();
-    final amt = int.tryParse(_amountController.text) ?? 450000;
+    final amt = int.tryParse(_amountController.text) ?? 0;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -144,13 +151,6 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.account_circle_outlined, size: 28),
-            onPressed: () {},
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
@@ -159,20 +159,18 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Type Tabs (Pemasukan, Pengeluaran, Reimburse)
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF4FA),
-                borderRadius: BorderRadius.circular(12),
+            SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 0, label: Text('Pemasukan')),
+                ButtonSegment(value: 1, label: Text('Pengeluaran')),
+                ButtonSegment(value: 2, label: Text('Reimburse')),
+              ],
+              selected: {_selectedType},
+              onSelectionChanged: (selected) {
+                setState(() => _selectedType = selected.first);
+              },
               ),
-              child: Row(
-                children: [
-                  _buildTypeTab(0, '↓ Pemasukan'),
-                  _buildTypeTab(1, '↑ Pengeluaran'),
-                  _buildTypeTab(2, '📄 Reimburse'),
-                ],
-              ),
-            ),
             const SizedBox(height: 14),
 
             // 2. Integritas Keuangan Notice Banner
@@ -255,6 +253,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                         child: TextField(
                           controller: _amountController,
                           keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
                           decoration: const InputDecoration(
                             border: InputBorder.none,
@@ -276,7 +275,6 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                       const SizedBox(width: 8),
                       _buildQuickPill('+250.000', () => _addQuickAmount(250000)),
                       const SizedBox(width: 8),
-                      _buildQuickPill('Pas', () {}),
                     ],
                   ),
                 ],
@@ -605,48 +603,8 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                 label: const Text('Simpan & Bukukan Transaksi', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
               ),
             ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: OutlinedButton.icon(
-                onPressed: () => Navigator.of(context).pop(),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEFF6FF),
-                  side: BorderSide.none,
-                ),
-                icon: const Icon(Icons.mail_outline_rounded, size: 16, color: AppColors.primary),
-                label: const Text('Simpan sebagai Draf Sementara', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
-              ),
-            ),
             const SizedBox(height: 24),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTypeTab(int index, String label) {
-    final isSelected = _selectedType == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedType = index),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: isSelected ? Colors.white : AppColors.textSecondary,
-              ),
-            ),
-          ),
         ),
       ),
     );

@@ -21,12 +21,9 @@ class _EventListScreenState extends State<EventListScreen> {
   final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
   void _showCategoryFilterSheet() {
-    const categories = [
+    final categories = [
       'Semua',
-      'Divisi PSDM',
-      'Divisi Kominfo',
-      'Divisi Pengabdian Masyarakat',
-      'Divisi Minat Bakat',
+      ...AppState().events.map((event) => event.category).toSet().toList()..sort(),
     ];
     showModalBottomSheet(
       context: context,
@@ -76,22 +73,29 @@ class _EventListScreenState extends State<EventListScreen> {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
-        final priorityMatches = state.events.where((e) => e.isPriority).toList();
-        final EventItem? priorityEvent = priorityMatches.isNotEmpty ? priorityMatches.first : null;
         final query = _searchController.text.trim().toLowerCase();
         final statusFilter = ['Mendatang', 'Berlangsung', 'Selesai'][_selectedTab];
+        bool matchesQuery(EventItem event) =>
+            query.isEmpty ||
+            event.title.toLowerCase().contains(query) ||
+            event.category.toLowerCase().contains(query) ||
+            event.location.toLowerCase().contains(query);
         final tabCounts = [
           state.events.where((e) => e.status == 'Mendatang').length,
           state.events.where((e) => e.status == 'Berlangsung').length,
           state.events.where((e) => e.status == 'Selesai').length,
         ];
+        final priorityMatches = state.events.where((event) =>
+            event.isPriority &&
+            event.status == statusFilter &&
+            (_selectedCategory == 'Semua' || event.category == _selectedCategory) &&
+            matchesQuery(event)).toList();
+        final EventItem? priorityEvent =
+            priorityMatches.isNotEmpty ? priorityMatches.first : null;
         final filteredEvents = state.events.where((event) {
           if (event.isPriority || event.status != statusFilter) return false;
           if (_selectedCategory != 'Semua' && event.category != _selectedCategory) return false;
-          if (query.isEmpty) return true;
-          return event.title.toLowerCase().contains(query) ||
-              event.category.toLowerCase().contains(query) ||
-              event.location.toLowerCase().contains(query);
+          return matchesQuery(event);
         }).toList();
 
         return Scaffold(
@@ -288,19 +292,20 @@ class _EventListScreenState extends State<EventListScreen> {
                             Positioned(
                               top: 12,
                               right: 12,
-                              child: GestureDetector(
-                                onTap: () => state.toggleEventPriority(priorityEvent.id),
-                                child: Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.9),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    priorityEvent.isPriority ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                                    size: 18,
-                                    color: AppColors.primary,
-                                  ),
+                              child: IconButton(
+                                tooltip: priorityEvent.isPriority
+                                    ? 'Hapus prioritas'
+                                    : 'Tandai prioritas',
+                                onPressed: () => state.toggleEventPriority(priorityEvent.id),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: Colors.white.withValues(alpha: 0.9),
+                                ),
+                                icon: Icon(
+                                  priorityEvent.isPriority
+                                      ? Icons.bookmark_rounded
+                                      : Icons.bookmark_border_rounded,
+                                  size: 18,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -514,24 +519,13 @@ class _EventListScreenState extends State<EventListScreen> {
 
                 // 5. Section Agenda sesuai Tab Aktif
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Agenda $statusFilter',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const Text(
-                      'Lihat Semua',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                    Text(
+                      'Agenda $statusFilter',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -539,7 +533,7 @@ class _EventListScreenState extends State<EventListScreen> {
                 const SizedBox(height: 12),
 
                 // List of events matching the selected tab and search
-                if (filteredEvents.isEmpty)
+                if (filteredEvents.isEmpty && priorityEvent == null)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 26),
@@ -590,24 +584,11 @@ class _EventListScreenState extends State<EventListScreen> {
                               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
                             ),
                             Text(
-                              '${state.events.where((e) => e.status == 'Selesai').length} selesai terealisasi tahun 2025',
+                              '${state.events.where((e) => e.status == 'Selesai').length} event selesai',
                               style: const TextStyle(fontSize: 11, color: Colors.white70),
                             ),
                           ],
                         ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            '${state.events.isEmpty ? 0 : (state.events.map((e) => e.satisfactionScore).reduce((a, b) => a + b) / state.events.length * 20).round()}%',
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
-                          ),
-                          const Text(
-                            'Kepuasan Peserta',
-                            style: TextStyle(fontSize: 10, color: Colors.white70),
-                          ),
-                        ],
                       ),
                     ],
                   ),

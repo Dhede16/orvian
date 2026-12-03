@@ -198,7 +198,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                           style: TextStyle(fontSize: 10.5, color: Colors.white.withValues(alpha: 0.8)),
                                         ),
                                         Text(
-                                          currencyFormat.format(state.monthlyIncome),
+                                          currencyFormat.format(state.totalIncome),
                                           style: const TextStyle(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w700,
@@ -241,7 +241,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                           style: TextStyle(fontSize: 10.5, color: Colors.white.withValues(alpha: 0.8)),
                                         ),
                                         Text(
-                                          currencyFormat.format(state.monthlyExpense),
+                                          currencyFormat.format(state.totalExpense),
                                           style: const TextStyle(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w700,

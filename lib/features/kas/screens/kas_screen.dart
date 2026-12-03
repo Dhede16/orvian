@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/pdf_report_service.dart';
@@ -22,34 +21,10 @@ class _KasScreenState extends State<KasScreen> {
   final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
   Future<void> _exportPdf(AppState state) async {
-    String selectedRange = 'November 2025';
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Unduh Laporan Kas PDF'),
-          content: DropdownButtonFormField<String>(
-            initialValue: selectedRange,
-            items: const [
-              DropdownMenuItem(value: 'November 2025', child: Text('Bulan November 2025')),
-              DropdownMenuItem(value: 'Semester Ganjil 2025', child: Text('Semester Ganjil 2025')),
-              DropdownMenuItem(value: 'Semua Periode', child: Text('Semua Periode')),
-            ],
-            onChanged: (v) => setDlg(() => selectedRange = v ?? selectedRange),
-            decoration: const InputDecoration(labelText: 'Rentang Tanggal'),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Batal')),
-            ElevatedButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Buat PDF')),
-          ],
-        ),
-      ),
-    );
-    if (confirmed != true) return;
     try {
       await PdfReportService.previewOrSharePdf(
         orgName: state.currentOrg,
-        periodLabel: selectedRange,
+        periodLabel: 'Semua transaksi',
         totalKas: state.totalKas,
         mandiriBalance: state.mandiriBalance,
         cashBalance: state.cashBalance,
@@ -58,81 +33,9 @@ class _KasScreenState extends State<KasScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('PDF dibuat (${state.transactions.length} transaksi). Preview: $e')),
+        SnackBar(content: Text('Gagal membuka laporan PDF: $e')),
       );
     }
-  }
-
-  void _showCashflowChart(AppState state) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Grafik Tren Pemasukan & Pengeluaran', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            const Text('Perbandingan bulanan dalam jutaan Rupiah (KU-11)', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 210,
-              child: BarChart(
-                BarChartData(
-                  alignment: BarChartAlignment.spaceAround,
-                  barGroups: [
-                    _makeBarGroup(0, 4.2, 2.8),
-                    _makeBarGroup(1, 5.1, 3.2),
-                    _makeBarGroup(2, 3.8, 1.9),
-                    _makeBarGroup(3, state.monthlyIncome / 1000000, state.monthlyExpense / 1000000),
-                  ],
-                  titlesData: FlTitlesData(
-                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        getTitlesWidget: (val, _) {
-                          const labels = ['Agu', 'Sep', 'Okt', 'Nov'];
-                          final idx = val.toInt();
-                          return Text(idx >= 0 && idx < labels.length ? labels[idx] : '', style: const TextStyle(fontSize: 11));
-                        },
-                      ),
-                    ),
-                  ),
-                  borderData: FlBorderData(show: false),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                CircleAvatar(radius: 5, backgroundColor: AppColors.primary),
-                SizedBox(width: 6),
-                Text('Pemasukan', style: TextStyle(fontSize: 11.5)),
-                SizedBox(width: 16),
-                CircleAvatar(radius: 5, backgroundColor: Color(0xFFF59E0B)),
-                SizedBox(width: 6),
-                Text('Pengeluaran', style: TextStyle(fontSize: 11.5)),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  BarChartGroupData _makeBarGroup(int x, double income, double expense) {
-    return BarChartGroupData(
-      x: x,
-      barRods: [
-        BarChartRodData(toY: income, color: AppColors.primary, width: 12, borderRadius: BorderRadius.circular(4)),
-        BarChartRodData(toY: expense, color: const Color(0xFFF59E0B), width: 12, borderRadius: BorderRadius.circular(4)),
-      ],
-    );
   }
 
   @override
@@ -367,15 +270,15 @@ class _KasScreenState extends State<KasScreen> {
                               ],
                             ),
                             const SizedBox(height: 10),
-                            const Text('Pemasukan Nov', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            const Text('Total pemasukan', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                             const SizedBox(height: 2),
                             Text(
-                              '+${currencyFormat.format(state.monthlyIncome)}',
+                              '+${currencyFormat.format(state.totalIncome)}',
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFFB45309)),
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
-                            const Text('Iuran + Sponsorship', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                            const Text('Semua transaksi masuk', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                           ],
                         ),
                       ),
@@ -411,15 +314,15 @@ class _KasScreenState extends State<KasScreen> {
                               ],
                             ),
                             const SizedBox(height: 10),
-                            const Text('Pengeluaran Nov', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            const Text('Total pengeluaran', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                             const SizedBox(height: 2),
                             Text(
-                              '-${currencyFormat.format(state.monthlyExpense)}',
+                              '-${currencyFormat.format(state.totalExpense)}',
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFFDC2626)),
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
-                            const Text('Operasional & Logistik', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                            const Text('Semua transaksi keluar', style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
                           ],
                         ),
                       ),
@@ -622,10 +525,6 @@ class _KasScreenState extends State<KasScreen> {
                         'Riwayat Transaksi',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () => _showCashflowChart(state),
-                      child: const Text('Lihat Grafik', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
                     ),
                   ],
                 ),

@@ -77,32 +77,30 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
           titleSpacing: 16,
           title: Row(
             children: [
-              GestureDetector(
-                onTap: () => _showOrgSwitcher(context, state),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.account_balance_rounded, size: 16, color: AppColors.primary),
-                      const SizedBox(width: 6),
-                      Text(
+              TextButton(
+                onPressed: () => _showOrgSwitcher(context, state),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  backgroundColor: AppColors.primaryLight,
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.account_balance_rounded, size: 16),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
                         state.currentOrg,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: AppColors.primary),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                  ],
                 ),
               ),
               const Spacer(),
@@ -111,9 +109,9 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                 clipBehavior: Clip.none,
                 children: [
                   IconButton(
-                    onPressed: onNotificationTap ?? () {},
+                    tooltip: unread > 0 ? 'Notifikasi, $unread belum dibaca' : 'Notifikasi',
+                    onPressed: onNotificationTap,
                     icon: const Icon(Icons.notifications_outlined, color: AppColors.textPrimary, size: 24),
-                    splashRadius: 20,
                   ),
                   if (unread > 0)
                     Positioned(
@@ -132,35 +130,19 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
               ),
               const SizedBox(width: 4),
               // User Avatar
-              GestureDetector(
-                onTap: onProfileTap,
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primaryDark],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    border: Border.all(color: Colors.white, width: 2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      _initials(state.currentUser.name),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                      ),
+              IconButton(
+                tooltip: 'Buka profil',
+                onPressed: onProfileTap,
+                padding: EdgeInsets.zero,
+                icon: CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppColors.primary,
+                  child: Text(
+                    _initials(state.currentUser.name),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),

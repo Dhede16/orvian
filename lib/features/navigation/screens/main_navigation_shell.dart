@@ -56,17 +56,24 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('Pusat Notifikasi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                TextButton(
-                  onPressed: () {
-                    state.markAllNotificationsRead();
-                    Navigator.of(ctx).pop();
-                  },
-                  child: const Text('Tandai Dibaca'),
-                ),
+                if (state.unreadNotificationCount > 0)
+                  TextButton(
+                    onPressed: () {
+                      state.markAllNotificationsRead();
+                      Navigator.of(ctx).pop();
+                    },
+                    child: const Text('Tandai dibaca'),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
-            ...state.notifications.take(5).map(
+            if (state.notifications.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Text('Belum ada notifikasi.'),
+              )
+            else
+              ...state.notifications.take(5).map(
                   (notif) => ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(

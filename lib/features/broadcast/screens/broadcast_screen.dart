@@ -61,14 +61,17 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
       waEnabled: _waBotEnabled,
     );
 
-    if (_waBotEnabled) {
-      await WaLauncherService.openWhatsApp(message: '*[$title]*\n\n$content');
-    }
+    final whatsappOpened = !_waBotEnabled ||
+        await WaLauncherService.openWhatsApp(message: '*[$title]*\n\n$content');
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Broadcast tersimpan & dikirim melalui notifikasi aplikasi serta WhatsApp!'),
+      SnackBar(
+        content: Text(
+          _waBotEnabled && !whatsappOpened
+              ? 'Broadcast disimpan. WhatsApp tidak terbuka, pesan disalin ke clipboard.'
+              : 'Broadcast disimpan.',
+        ),
         backgroundColor: AppColors.success,
       ),
     );
@@ -85,11 +88,6 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        actions: [
-          IconButton(icon: const Icon(Icons.more_vert_rounded), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.account_circle_outlined, size: 26), onPressed: () {}),
-          const SizedBox(width: 8),
-        ],
       ),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
@@ -388,8 +386,8 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                   SwitchListTile(
                     value: _pushEnabled,
                     onChanged: (v) => setState(() => _pushEnabled = v),
-                    title: const Text('Push Notification Aplikasi', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Layar kunci & banner pop-up', style: TextStyle(fontSize: 11)),
+                    title: const Text('Notifikasi aplikasi', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    subtitle: const Text('Tampilkan di pusat notifikasi ORVIAN', style: TextStyle(fontSize: 11)),
                     activeThumbColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                   ),
@@ -398,7 +396,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                     value: _waBotEnabled,
                     onChanged: (v) => setState(() => _waBotEnabled = v),
                     title: const Text('Salinan ke Grup WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Forward via bot ke room grup', style: TextStyle(fontSize: 11)),
+                    subtitle: const Text('Buka WhatsApp dengan isi pesan', style: TextStyle(fontSize: 11)),
                     activeThumbColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                   ),
@@ -417,17 +415,6 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
                 icon: const Icon(Icons.send_rounded, size: 18),
                 label: const Text('Kirim Broadcast Sekarang', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: OutlinedButton.icon(
-                onPressed: () => Navigator.of(context).pop(),
-                style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFEFF6FF), side: BorderSide.none),
-                icon: const Icon(Icons.schedule_rounded, size: 16, color: AppColors.primary),
-                label: const Text('Jadwalkan Pengiriman', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary)),
               ),
             ),
             const SizedBox(height: 10),

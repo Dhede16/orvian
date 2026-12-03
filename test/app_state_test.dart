@@ -36,12 +36,12 @@ void main() {
       ),
     );
 
-    state.borrowAsset('IN-TEST-04', 1, borrower: 'Pengurus Test');
+    expect(state.borrowAsset('IN-TEST-04', 1, borrower: 'Pengurus Test'), isTrue);
     final borrowed = state.inventory.firstWhere((item) => item.code == 'IN-TEST-04');
     expect(borrowed.availableUnits, 1);
     expect(borrowed.borrowedUnits, 1);
 
-    state.borrowAsset('IN-TEST-04', 99);
+    expect(state.borrowAsset('IN-TEST-04', 99), isFalse);
     expect(state.inventory.firstWhere((item) => item.code == 'IN-TEST-04').availableUnits, 1);
 
     state.returnAsset('IN-TEST-04');
@@ -76,5 +76,60 @@ void main() {
 
     state.verifyDuesPayment('Nabila Putri');
     expect(state.duesList.firstWhere((m) => m.name == 'Nabila Putri').status, 'Lunas');
+  });
+
+  test('broadcast notification is created only when enabled', () {
+    final state = AppState();
+    final before = state.notifications.length;
+
+    state.sendBroadcast(
+      title: 'Info',
+      content: 'Pesan',
+      target: 'Semua Anggota',
+      priority: 'Umum',
+      pushEnabled: false,
+    );
+    expect(state.notifications.length, before);
+
+    state.sendBroadcast(
+      title: 'Info',
+      content: 'Pesan',
+      target: 'Semua Anggota',
+      priority: 'Umum',
+      pushEnabled: true,
+    );
+    expect(state.notifications.length, before + 1);
+  });
+
+  test('transaction totals include recorded income and expense', () {
+    final state = AppState();
+    final incomeBefore = state.totalIncome;
+    final expenseBefore = state.totalExpense;
+
+    state.addTransaction(
+      const TransactionItem(
+        id: 'TX-TEST-IN',
+        title: 'Pemasukan uji',
+        type: 'in',
+        amount: 125000,
+        category: 'Uji',
+        date: 'Hari ini',
+        account: 'Bank Mandiri',
+      ),
+    );
+    state.addTransaction(
+      const TransactionItem(
+        id: 'TX-TEST-OUT',
+        title: 'Pengeluaran uji',
+        type: 'out',
+        amount: 25000,
+        category: 'Uji',
+        date: 'Hari ini',
+        account: 'Bank Mandiri',
+      ),
+    );
+
+    expect(state.totalIncome, incomeBefore + 125000);
+    expect(state.totalExpense, expenseBefore + 25000);
   });
 }

@@ -12,7 +12,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, '');
-    final submit = find.text('Buat & Terbitkan Event');
+    final submit = find.widgetWithText(ElevatedButton, 'Buat event');
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
