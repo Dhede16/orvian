@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../../core/services/rbac_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../event/screens/create_event_screen.dart';
 import '../../event/screens/event_detail_screen.dart';
 import '../../kas/screens/record_transaction_screen.dart';
 import '../../kas/screens/dues_monitoring_screen.dart';
@@ -93,7 +95,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0F3E99).withOpacity(0.35),
+                        color: const Color(0xFF0F3E99).withValues(alpha: 0.35),
                         blurRadius: 16,
                         offset: const Offset(0, 8),
                       ),
@@ -161,7 +163,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                         'Diperbarui: ${state.lastSync}',
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: Colors.white.withOpacity(0.7),
+                          color: Colors.white.withValues(alpha: 0.7),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -173,7 +175,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.12),
+                                color: Colors.white.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
@@ -181,7 +183,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(5),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.15),
+                                      color: Colors.white.withValues(alpha: 0.15),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(Icons.arrow_downward_rounded, size: 14, color: Colors.white),
@@ -193,7 +195,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                       children: [
                                         Text(
                                           'Pemasukan',
-                                          style: TextStyle(fontSize: 10.5, color: Colors.white.withOpacity(0.8)),
+                                          style: TextStyle(fontSize: 10.5, color: Colors.white.withValues(alpha: 0.8)),
                                         ),
                                         Text(
                                           currencyFormat.format(state.monthlyIncome),
@@ -216,7 +218,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.12),
+                                color: Colors.white.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
@@ -224,7 +226,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(5),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.15),
+                                      color: Colors.white.withValues(alpha: 0.15),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(Icons.arrow_upward_rounded, size: 14, color: Colors.white),
@@ -236,7 +238,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                       children: [
                                         Text(
                                           'Pengeluaran',
-                                          style: TextStyle(fontSize: 10.5, color: Colors.white.withOpacity(0.8)),
+                                          style: TextStyle(fontSize: 10.5, color: Colors.white.withValues(alpha: 0.8)),
                                         ),
                                         Text(
                                           currencyFormat.format(state.monthlyExpense),
@@ -264,6 +266,15 @@ class _BerandaScreenState extends State<BerandaScreen> {
                           Expanded(
                             child: InkWell(
                               onTap: () {
+                                if (!RbacService.canRecordCash(state.currentUser.role)) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Hanya Bendahara yang dapat menambah atau mengubah transaksi kas.'),
+                                      backgroundColor: AppColors.error,
+                                    ),
+                                  );
+                                  return;
+                                }
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => const RecordTransactionScreen(initialTab: 0),
@@ -305,7 +316,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 9),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
+                                  color: Colors.white.withValues(alpha: 0.18),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Row(
@@ -336,7 +347,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 9),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
+                                  color: Colors.white.withValues(alpha: 0.18),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Row(
@@ -374,7 +385,77 @@ class _BerandaScreenState extends State<BerandaScreen> {
                     ),
                     GestureDetector(
                       onTap: () {
-                        widget.onNavigateTab?.call(3); // Operasional
+                        showModalBottomSheet(
+                          context: context,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                          ),
+                          builder: (ctx) => Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Semua Fitur ORVIAN', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 12),
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: [
+                                    ActionChip(
+                                      avatar: const Icon(Icons.event_available_rounded, size: 16),
+                                      label: const Text('Buat Event'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreateEventScreen()));
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.payments_outlined, size: 16),
+                                      label: const Text('Monitoring Iuran'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DuesMonitoringScreen()));
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.qr_code_2_rounded, size: 16),
+                                      label: const Text('Presensi QR'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        widget.onNavigateTab?.call(3);
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.inventory_2_outlined, size: 16),
+                                      label: const Text('Inventaris & Pinjam'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoanFormScreen()));
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.description_outlined, size: 16),
+                                      label: const Text('Proposal & LPJ'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProposalTrackingScreen()));
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.campaign_outlined, size: 16),
+                                      label: const Text('Broadcast'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BroadcastScreen()));
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
                       },
                       child: Row(
                         children: const [
@@ -466,7 +547,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                     border: Border.all(color: AppColors.border),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.03),
+                        color: Colors.black.withValues(alpha: 0.03),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -514,24 +595,24 @@ class _BerandaScreenState extends State<BerandaScreen> {
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
+                              children: [
                                 Text(
-                                  'Rapat Pleno Koordinasi Divisi',
-                                  style: TextStyle(
+                                  state.activeAttendanceSession.title,
+                                  style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
-                                SizedBox(height: 6),
+                                const SizedBox(height: 6),
                                 Row(
                                   children: [
-                                    Icon(Icons.location_on_outlined, size: 14, color: AppColors.textSecondary),
-                                    SizedBox(width: 4),
+                                    const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textSecondary),
+                                    const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        'Ruang Rapat BEM & Google Meet',
-                                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                        state.activeAttendanceSession.room,
+                                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -540,7 +621,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                               ],
                             ),
                           ),
-                          // Circular Gauge 76%
+                          // Circular Gauge
                           Stack(
                             alignment: Alignment.center,
                             children: [
@@ -548,15 +629,15 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                 width: 48,
                                 height: 48,
                                 child: CircularProgressIndicator(
-                                  value: 0.76,
+                                  value: state.attendancePercent,
                                   strokeWidth: 5,
                                   backgroundColor: const Color(0xFFE2E8F0),
                                   valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
                                 ),
                               ),
-                              const Text(
-                                '76%',
-                                style: TextStyle(
+                              Text(
+                                '${(state.attendancePercent * 100).round()}%',
+                                style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.textPrimary,
@@ -571,22 +652,28 @@ class _BerandaScreenState extends State<BerandaScreen> {
                       // Attendance Progress Bar
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: const [
-                          Text('Tingkat Kehadiran Anggota', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Tingkat Kehadiran Anggota',
+                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                           Text(
-                            '38 dari 50 Hadir',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                            '${state.attendancePresent} dari ${state.attendanceTotal} Hadir',
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                           ),
                         ],
                       ),
                       const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(4),
-                        child: const LinearProgressIndicator(
-                          value: 0.76,
+                        child: LinearProgressIndicator(
+                          value: state.attendancePercent,
                           minHeight: 6,
-                          backgroundColor: Color(0xFFE2E8F0),
-                          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
+                          backgroundColor: const Color(0xFFE2E8F0),
+                          valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -652,7 +739,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                     border: Border.all(color: AppColors.border),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
+                        color: Colors.black.withValues(alpha: 0.04),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -681,7 +768,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                 child: Image.network(
                                   'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox(),
+                                  errorBuilder: (_, _, _) => const SizedBox(),
                                 ),
                               ),
                             ),
@@ -695,7 +782,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
+                                      color: Colors.black.withValues(alpha: 0.1),
                                       blurRadius: 4,
                                     ),
                                   ],
@@ -852,13 +939,86 @@ class _BerandaScreenState extends State<BerandaScreen> {
                             color: Color(0xFFDC2626),
                             shape: BoxShape.circle,
                           ),
-                          child: const Text('5', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            '${state.inventory.where((i) => i.borrowedUnits > 0).length}',
+                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ],
                     ),
                     GestureDetector(
                       onTap: () {
-                        widget.onNavigateTab?.call(3); // Operasional
+                        showModalBottomSheet(
+                          context: context,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                          ),
+                          builder: (ctx) => Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Semua Fitur ORVIAN', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 12),
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: [
+                                    ActionChip(
+                                      avatar: const Icon(Icons.event_available_rounded, size: 16),
+                                      label: const Text('Buat Event'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreateEventScreen()));
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.payments_outlined, size: 16),
+                                      label: const Text('Monitoring Iuran'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DuesMonitoringScreen()));
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.qr_code_2_rounded, size: 16),
+                                      label: const Text('Presensi QR'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        widget.onNavigateTab?.call(3);
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.inventory_2_outlined, size: 16),
+                                      label: const Text('Inventaris & Pinjam'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LoanFormScreen()));
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.description_outlined, size: 16),
+                                      label: const Text('Proposal & LPJ'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProposalTrackingScreen()));
+                                      },
+                                    ),
+                                    ActionChip(
+                                      avatar: const Icon(Icons.campaign_outlined, size: 16),
+                                      label: const Text('Broadcast'),
+                                      onPressed: () {
+                                        Navigator.of(ctx).pop();
+                                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BroadcastScreen()));
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
                       },
                       child: const Text(
                         'Kelola Semua',
@@ -896,13 +1056,13 @@ class _BerandaScreenState extends State<BerandaScreen> {
                               const SizedBox(width: 10),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
+                                children: [
                                   Text(
-                                    '5 Aset Sedang Dipinjam',
-                                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                                    '${state.inventory.fold<int>(0, (sum, i) => sum + i.borrowedUnits)} Unit Sedang Dipinjam',
+                                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
                                   ),
-                                  Text(
-                                    'Departemen & Komisi',
+                                  const Text(
+                                    'Departemen & Panitia',
                                     style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
                                   ),
                                 ],
@@ -914,31 +1074,20 @@ class _BerandaScreenState extends State<BerandaScreen> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Borrowed items chips
-                      _buildBorrowedItemChip(
-                        icon: Icons.videocam_outlined,
-                        title: 'Proyektor Divisi (Epson EB-X4)',
-                        badgeText: 'Biro Kominfo',
-                        badgeBg: const Color(0xFFEFF6FF),
-                        badgeColor: const Color(0xFF1E40AF),
-                      ),
-                      const SizedBox(height: 8),
-                      _buildBorrowedItemChip(
-                        icon: Icons.mic_none_rounded,
-                        title: 'Mic Wireless Shure (2 Unit)',
-                        badgeText: 'Divisi Seni',
-                        badgeBg: const Color(0xFFF5F3FF),
-                        badgeColor: const Color(0xFF6D28D9),
-                      ),
-                      const SizedBox(height: 8),
-                      _buildBorrowedItemChip(
-                        icon: Icons.settings_remote_outlined,
-                        title: 'Walkie Talkie HT Baofeng (4 Unit)',
-                        badgeText: 'Panitia MUBES',
-                        badgeBg: const Color(0xFFFEF2F2),
-                        badgeColor: const Color(0xFFDC2626),
-                      ),
-                      const SizedBox(height: 14),
+                      // Borrowed items chips (dynamic from state)
+                      ...state.inventory.where((i) => i.borrowedUnits > 0).take(3).map(
+                            (item) => Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: _buildBorrowedItemChip(
+                                icon: Icons.inventory_2_outlined,
+                                title: '${item.name} (${item.borrowedUnits} Unit)',
+                                badgeText: item.borrower ?? 'Dipinjam',
+                                badgeBg: const Color(0xFFEFF6FF),
+                                badgeColor: const Color(0xFF1E40AF),
+                              ),
+                            ),
+                          ),
+                      const SizedBox(height: 6),
 
                       // Bottom action row
                       Row(

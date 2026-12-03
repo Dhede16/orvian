@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/models/app_models.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -28,9 +29,147 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     _selectedTab = widget.initialTabIndex;
   }
 
+  String _formatJuta(int value) {
+    final juta = value / 1000000;
+    return 'Rp ${juta.toStringAsFixed(1).replaceAll('.', ',')} Jt';
+  }
+
+  void _showParticipantsSheet(AppState state, EventItem event) {
+    final list = state.eventParticipants.where((p) => p.eventId == event.id).toList();
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Peserta & Panitia (${event.registered}/${event.capacity})',
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                ElevatedButton(
+                  onPressed: () {
+                    state.registerForEvent(event.id);
+                    Navigator.of(ctx).pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Anda berhasil terdaftar pada event ini!'), backgroundColor: AppColors.success),
+                    );
+                  },
+                  child: const Text('Daftar'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (list.isEmpty)
+              const Text('Belum ada peserta tercatat secara lokal.', style: TextStyle(fontSize: 12.5))
+            else
+              ...list.map(
+                (p) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(child: Icon(Icons.person, size: 18)),
+                  title: Text(p.memberName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                  subtitle: Text(p.committeeRole, style: const TextStyle(fontSize: 11.5)),
+                  trailing: StatusBadge.blue(p.registrationStatus),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAssignCommitteeDialog(AppState state) {
+    final roleCtrl = TextEditingController(text: 'Koordinator Acara');
+    String selectedMember = state.members.isNotEmpty ? state.members.first.name : state.currentUser.name;
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: const Text('Tunjuk Panitia Event'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: selectedMember,
+                items: state.members.map((m) => DropdownMenuItem(value: m.name, child: Text(m.name))).toList(),
+                onChanged: (v) => setDlgState(() => selectedMember = v ?? selectedMember),
+                decoration: const InputDecoration(labelText: 'Pilih Anggota'),
+              ),
+              const SizedBox(height: 10),
+              TextField(controller: roleCtrl, decoration: const InputDecoration(labelText: 'Peran Kepanitiaan')),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Batal')),
+            ElevatedButton(
+              onPressed: () {
+                state.assignCommitteeMember(
+                  eventId: widget.event.id,
+                  memberName: selectedMember,
+                  committeeRole: roleCtrl.text.trim().isEmpty ? 'Panitia' : roleCtrl.text.trim(),
+                );
+                Navigator.of(ctx).pop();
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAddRundownDialog(AppState state) {
+    final timeCtrl = TextEditingController(text: '16:00 – 17:30 WIB');
+    final actCtrl = TextEditingController();
+    final picCtrl = TextEditingController(text: 'Divisi Acara');
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Tambah Agenda Rundown'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: timeCtrl, decoration: const InputDecoration(labelText: 'Waktu')),
+            const SizedBox(height: 8),
+            TextField(controller: actCtrl, decoration: const InputDecoration(labelText: 'Nama Sesi / Kegiatan')),
+            const SizedBox(height: 8),
+            TextField(controller: picCtrl, decoration: const InputDecoration(labelText: 'PIC / Lokasi')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Batal')),
+          ElevatedButton(
+            onPressed: () {
+              if (actCtrl.text.trim().isEmpty) return;
+              state.addEventRundown(
+                eventId: widget.event.id,
+                timeSlot: timeCtrl.text.trim(),
+                activity: actCtrl.text.trim(),
+                pic: picCtrl.text.trim(),
+              );
+              Navigator.of(ctx).pop();
+            },
+            child: const Text('Tambah'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final state = AppState();
+    return ListenableBuilder(
+      listenable: state,
+      builder: (context, _) {
+        final currentEvent = state.events.firstWhere(
+          (e) => e.id == widget.event.id,
+          orElse: () => widget.event,
+        );
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Detail Event'),
@@ -39,11 +178,27 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.account_circle_outlined, size: 28),
-            onPressed: () {},
+          PopupMenuButton<String>(
+            onSelected: (val) {
+              if (val == 'toggle_priority') {
+                state.toggleEventPriority(currentEvent.id);
+              } else if (val == 'status_live') {
+                state.updateEvent(currentEvent.copyWith(status: 'Berlangsung'));
+              } else if (val == 'status_done') {
+                state.updateEvent(currentEvent.copyWith(status: 'Selesai', readinessPercent: 100));
+              } else if (val == 'delete') {
+                state.deleteEvent(currentEvent.id);
+                Navigator.of(context).pop();
+              }
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'toggle_priority', child: Text('Tandai / Lepas Prioritas BEM')),
+              PopupMenuItem(value: 'status_live', child: Text('Set Status: Sedang Berlangsung')),
+              PopupMenuItem(value: 'status_done', child: Text('Set Status: Selesai')),
+              PopupMenuItem(value: 'delete', child: Text('Hapus / Batalkan Event')),
+            ],
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
         ],
       ),
       body: SingleChildScrollView(
@@ -73,7 +228,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       child: Image.network(
                         'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800',
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox(),
+                        errorBuilder: (_, _, _) => const SizedBox(),
                       ),
                     ),
                   ),
@@ -166,20 +321,20 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                           ],
                         ),
                       ),
-                      const Text(
-                        '78%',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary),
+                      Text(
+                        '${widget.event.readinessPercent}%',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: const LinearProgressIndicator(
-                      value: 0.78,
+                    child: LinearProgressIndicator(
+                      value: widget.event.readinessPercent / 100,
                       minHeight: 6,
-                      backgroundColor: Color(0xFFE2E8F0),
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                      backgroundColor: const Color(0xFFE2E8F0),
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -193,11 +348,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
-
             // 3. Perhatian Tenggat Berkas Banner (EV-09)
-            Container(
-              padding: const EdgeInsets.all(14),
+            if (widget.event.reminderTag != null || widget.event.revisionTag != null) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: const Color(0xFFFEF2F2),
                 borderRadius: BorderRadius.circular(16),
@@ -283,6 +438,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ],
               ),
             ),
+            ],
             const SizedBox(height: 14),
 
             // 4. Two Metric Cards (Peserta & Realisasi Kas)
@@ -302,7 +458,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: const [
-                            Text('Peserta LDKM', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
+                            Text('Peserta Terdaftar', style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary)),
                             Icon(Icons.person_add_alt_1_outlined, size: 16, color: AppColors.primary),
                           ],
                         ),
@@ -311,11 +467,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                           text: TextSpan(
                             children: [
                               TextSpan(
-                                text: '${widget.event.registered} ',
+                                text: '${currentEvent.registered} ',
                                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
                               ),
                               TextSpan(
-                                text: '/${widget.event.capacity}',
+                                text: '/${currentEvent.capacity}',
                                 style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                               ),
                             ],
@@ -324,20 +480,25 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                         const SizedBox(height: 6),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(4),
-                          child: const LinearProgressIndicator(
-                            value: 0.84,
+                          child: LinearProgressIndicator(
+                            value: currentEvent.capacity == 0
+                                ? 0
+                                : currentEvent.registered / currentEvent.capacity,
                             minHeight: 4,
-                            backgroundColor: Color(0xFFE2E8F0),
-                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                            backgroundColor: const Color(0xFFE2E8F0),
+                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text('84% Kuota terisi', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                        Text(
+                          '${currentEvent.capacity == 0 ? 0 : (currentEvent.registered / currentEvent.capacity * 100).round()}% Kuota terisi',
+                          style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                        ),
                         const SizedBox(height: 8),
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton(
-                            onPressed: () {},
+                            onPressed: () => _showParticipantsSheet(state, currentEvent),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 6),
                               backgroundColor: const Color(0xFFEFF6FF),
@@ -371,26 +532,31 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Rp12,0 Jt',
-                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
+                        Text(
+                          _formatJuta(widget.event.budgetRealized),
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
                         ),
-                        const Text(
-                          'dari Rp18,5 Jt target',
-                          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        Text(
+                          'dari ${_formatJuta(widget.event.budgetTarget)} target',
+                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                         ),
                         const SizedBox(height: 6),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(4),
-                          child: const LinearProgressIndicator(
-                            value: 0.65,
+                          child: LinearProgressIndicator(
+                            value: widget.event.budgetTarget == 0
+                                ? 0
+                                : widget.event.budgetRealized / widget.event.budgetTarget,
                             minHeight: 4,
-                            backgroundColor: Color(0xFFE2E8F0),
-                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
+                            backgroundColor: const Color(0xFFE2E8F0),
+                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text('65% Terserap', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFFD97706))),
+                        Text(
+                          '${widget.event.budgetTarget == 0 ? 0 : (widget.event.budgetRealized / widget.event.budgetTarget * 100).round()}% Terserap',
+                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFFD97706)),
+                        ),
                         const SizedBox(height: 8),
                         Row(
                           children: const [
@@ -443,9 +609,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Kelola Panitia & Rundown dibuka')),
-                      );
+                      if (_selectedTab == 1) {
+                        _showAddRundownDialog(state);
+                      } else {
+                        _showAssignCommitteeDialog(state);
+                      }
                     },
                     style: OutlinedButton.styleFrom(
                       backgroundColor: const Color(0xFFEFF6FF),
@@ -481,6 +649,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         ),
       ),
     );
+      },
+    );
   }
 
   Widget _buildSubTab(int index, String title) {
@@ -510,6 +680,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 
   Widget _buildKepanitiaanSection() {
+    final state = AppState();
+    final committee = state.eventParticipants
+        .where((p) => p.eventId == widget.event.id && p.registrationStatus == 'Panitia')
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -518,19 +692,19 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
+              children: [
+                const Text(
                   'Struktur Inti Organisasi',
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                 ),
                 Text(
-                  '4 Pejabat Inti & Koordinator Terdaftar',
-                  style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  '${committee.length} Pejabat Inti & Koordinator Terdaftar',
+                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                 ),
               ],
             ),
             ElevatedButton.icon(
-              onPressed: () {},
+              onPressed: () => _showAssignCommitteeDialog(state),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEFF6FF),
                 foregroundColor: AppColors.primary,
@@ -545,41 +719,23 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         ),
         const SizedBox(height: 12),
 
-        _buildPanitiaCard(
-          initials: 'DF',
-          name: 'Dhede Febrian',
-          role: 'Ketua Pelaksana • Angkatan 22',
-          badgeText: 'Penanggung\nJawab',
-          badgeBg: const Color(0xFFEFF6FF),
-          badgeColor: AppColors.primary,
-        ),
-        const SizedBox(height: 8),
-        _buildPanitiaCard(
-          initials: 'FL',
-          name: 'Fasha Luthfi',
-          role: 'Sekretaris Panitia • Angkatan 23',
-          badgeText: 'Administrasi',
-          badgeBg: const Color(0xFFF1F5F9),
-          badgeColor: const Color(0xFF475569),
-        ),
-        const SizedBox(height: 8),
-        _buildPanitiaCard(
-          initials: 'AF',
-          name: 'Affan',
-          role: 'Bendahara Panitia • Angkatan 22',
-          badgeText: 'Kas & Logistik',
-          badgeBg: const Color(0xFFFEF3C7),
-          badgeColor: const Color(0xFFB45309),
-        ),
-        const SizedBox(height: 8),
-        _buildPanitiaCard(
-          initials: 'AJ',
-          name: 'Ahmad Jaiz',
-          role: 'Koord Lapangan • Angkatan 22',
-          badgeText: 'Operasional',
-          badgeBg: const Color(0xFFEFF6FF),
-          badgeColor: AppColors.primary,
-        ),
+        if (committee.isEmpty)
+          const Text('Belum ada panitia ditunjuk untuk event ini.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+        else
+          ...committee.map((p) {
+            final initials = p.memberName.split(' ').map((e) => e[0]).take(2).join();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _buildPanitiaCard(
+                initials: initials,
+                name: p.memberName,
+                role: p.committeeRole,
+                badgeText: p.registrationStatus,
+                badgeBg: const Color(0xFFEFF6FF),
+                badgeColor: AppColors.primary,
+              ),
+            );
+          }),
       ],
     );
   }
@@ -638,6 +794,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 
   Widget _buildRundownSection() {
+    final state = AppState();
+    final rundowns = state.eventRundowns.where((r) => r.eventId == widget.event.id).toList();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -648,12 +806,21 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Rundown Kegiatan LDKM 2025', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 12),
-          _buildRundownItem('08:00 - 09:30', 'Registrasi & Briefing Peserta', 'Titik Kumpul Kampus'),
-          _buildRundownItem('09:30 - 12:00', 'Perjalanan & Mobilisasi ke Lokasi', 'Bus Kontingen'),
-          _buildRundownItem('13:00 - 15:30', 'Materi 1: Kepemimpinan Organisasi', 'Aula Utama Villa Bukit Pinus'),
-          _buildRundownItem('19:30 - 22:00', 'Malam Keakraban & Diskusi Divisi', 'Outdoor Field'),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Rundown ${widget.event.title}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+              TextButton(
+                onPressed: () => _showAddRundownDialog(state),
+                child: const Text('+ Tambah'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (rundowns.isEmpty)
+            const Text('Belum ada agenda rundown.', style: TextStyle(fontSize: 12, color: AppColors.textSecondary))
+          else
+            ...rundowns.map((r) => _buildRundownItem(r.timeSlot, r.activity, r.pic)),
         ],
       ),
     );

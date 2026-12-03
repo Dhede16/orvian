@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/widgets/custom_qr.dart';
@@ -13,6 +16,25 @@ class QrAttendanceSheet extends StatefulWidget {
 
 class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
   int _secondsLeft = 270; // 4m 30s
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || _secondsLeft == 0) {
+        timer.cancel();
+        return;
+      }
+      setState(() => _secondsLeft--);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,11 +85,11 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
             const SizedBox(height: 10),
 
             // Title & Location
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Sesi Presensi Rapat Pleno Koordinasi Divisi',
-                style: TextStyle(
+                state.activeAttendanceSession.title,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textPrimary,
@@ -76,12 +98,12 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
             ),
             const SizedBox(height: 4),
             Row(
-              children: const [
-                Icon(Icons.meeting_room_outlined, size: 14, color: AppColors.textSecondary),
-                SizedBox(width: 6),
+              children: [
+                const Icon(Icons.meeting_room_outlined, size: 14, color: AppColors.textSecondary),
+                const SizedBox(width: 6),
                 Text(
-                  'Ruang Rapat BEM FT & Google Meet',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  state.activeAttendanceSession.room,
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -145,7 +167,10 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
               ),
               child: Column(
                 children: [
-                  const CustomQrWidget(size: 210),
+                  CustomQrWidget(
+                    size: 210,
+                    data: '${state.activeAttendanceSession.qrToken}-${_secondsLeft ~/ 60}',
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -201,9 +226,19 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
-                        children: const [
-                          Text('84%', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary)),
-                          Text('Kuorum Tercapai', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF16A34A))),
+                        children: [
+                          Text(
+                            '${(state.attendancePercent * 100).round()}%',
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary),
+                          ),
+                          Text(
+                            state.attendancePercent >= 0.5 ? 'Kuorum Tercapai' : 'Kuorum Belum',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: state.attendancePercent >= 0.5 ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -212,11 +247,11 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
 
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: const LinearProgressIndicator(
-                      value: 0.84,
+                    child: LinearProgressIndicator(
+                      value: state.attendancePercent,
                       minHeight: 6,
-                      backgroundColor: Color(0xFFE2E8F0),
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                      backgroundColor: const Color(0xFFE2E8F0),
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -358,9 +393,11 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () {
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: state.activeAttendanceSession.qrToken));
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Tautan QR Presensi disalin ke clipboard')),
+                        SnackBar(content: Text('Kode sesi ${state.activeAttendanceSession.qrToken} disalin ke clipboard')),
                       );
                     },
                     style: OutlinedButton.styleFrom(
@@ -401,10 +438,11 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
               height: 48,
               child: ElevatedButton.icon(
                 onPressed: () {
+                  state.closeAttendanceSession(state.activeAttendanceSession.id);
                   Navigator.of(context).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Sesi Presensi berhasil ditutup. Rekap otomatis tercatat di arsip!'),
+                      content: Text('Sesi Presensi ditutup. Anggota tanpa scan/izin otomatis tercatat Alpha!'),
                       backgroundColor: Color(0xFFDC2626),
                     ),
                   );

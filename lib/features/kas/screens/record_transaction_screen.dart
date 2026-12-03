@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import '../../../core/services/rbac_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/models/app_models.dart';
@@ -22,6 +24,8 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
   String _selectedCategory = 'Konsumsi Rapat';
   String _selectedAccount = 'Bank Mandiri (137-00-xxxx)';
   String _selectedEvent = 'Latihan Dasar Kepemimpinan (LDKM) 2025';
+  String _receiptFilename = 'struk_alfa_12nov.jpg';
+  String? _receiptPath;
 
   final List<String> _categories = [
     'Konsumsi Rapat',
@@ -53,9 +57,57 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
     });
   }
 
+  Future<void> _pickReceiptPhoto() async {
+    try {
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (picked != null && mounted) {
+        setState(() {
+          _receiptFilename = picked.name;
+          _receiptPath = picked.path;
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Menggunakan berkas nota lokal sementara.')),
+      );
+    }
+  }
+
   void _saveTransaction() {
+    final state = AppState();
     final amt = int.tryParse(_amountController.text) ?? 450000;
-    final typeStr = _selectedType == 0 ? 'in' : (_selectedType == 1 ? 'out' : 'reimburse');
+    final accountLabel = _selectedAccount.contains('Mandiri') ? 'Bank Mandiri' : 'Kas Tunai';
+
+    if (_selectedType == 2) {
+      state.submitReimbursement(
+        title: _notesController.text.isNotEmpty ? _notesController.text : 'Pengajuan Reimburse',
+        amount: amt,
+        account: accountLabel,
+        eventName: _selectedEvent,
+        receiptPath: _receiptPath ?? _receiptFilename,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pengajuan reimburse berhasil dikirim untuk persetujuan Ketua/Bendahara!'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+      Navigator.of(context).pop();
+      return;
+    }
+
+    if (!RbacService.canRecordCash(state.currentUser.role)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Hanya Bendahara yang dapat membukukan transaksi kas langsung.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final typeStr = _selectedType == 0 ? 'in' : 'out';
 
     final item = TransactionItem(
       id: 'TX-${DateTime.now().millisecondsSinceEpoch}',
@@ -64,11 +116,12 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
       amount: amt,
       category: _selectedCategory,
       date: 'Hari ini',
-      account: _selectedAccount.contains('Mandiri') ? 'Bank Mandiri' : 'Kas Tunai',
+      account: accountLabel,
       eventName: _selectedEvent,
+      receiptPath: _receiptPath ?? _receiptFilename,
     );
 
-    AppState().addTransaction(item);
+    state.addTransaction(item);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -150,7 +203,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Sistem mencatat transaksi secara append-only. Jejak audit tersimpan permanen dan otomatis disinkronkan ke basis data SQLite-Firestore.',
+                          'Sistem mencatat transaksi secara append-only. Jejak audit tersimpan permanen dan otomatis disinkronkan ke basis data SQLite-Supabase.',
                           style: TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.35),
                         ),
                       ],
@@ -331,26 +384,20 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.primary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _selectedEvent,
-                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary),
-                      ],
+                  DropdownButtonFormField<String>(
+                    initialValue: state.events.any((e) => e.title == _selectedEvent)
+                        ? _selectedEvent
+                        : state.events.first.title,
+                    isExpanded: true,
+                    items: state.events
+                        .map((e) => DropdownMenuItem(value: e.title, child: Text(e.title, overflow: TextOverflow.ellipsis)))
+                        .toList(),
+                    onChanged: (val) {
+                      if (val != null) setState(() => _selectedEvent = val);
+                    },
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.primary),
+                      isDense: true,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -455,10 +502,13 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text('struk_alfa_12nov.jpg', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                              SizedBox(height: 2),
-                              Text('240 KB • Terverifikasi OCR', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            children: [
+                              Text(_receiptFilename, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 2),
+                              Text(
+                                _receiptPath != null ? 'Foto terlampir • Siap sinkron Supabase' : '240 KB • Siap unggah',
+                                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                              ),
                             ],
                           ),
                         ),
@@ -495,14 +545,14 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                     width: double.infinity,
                     height: 40,
                     child: OutlinedButton.icon(
-                      onPressed: () {},
+                      onPressed: _pickReceiptPhoto,
                       style: OutlinedButton.styleFrom(
                         backgroundColor: const Color(0xFFEFF6FF),
                         side: BorderSide.none,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const Icon(Icons.camera_alt_outlined, size: 16, color: AppColors.primary),
-                      label: const Text('Ambil Foto Ulang Nota', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      label: const Text('Pilih / Foto Ulang Nota', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
                     ),
                   ),
                 ],

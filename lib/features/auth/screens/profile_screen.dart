@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../core/services/rbac_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -12,22 +14,187 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool _fcmRapat = true;
-  bool _fcmKas = true;
-
-  void _forceSync() {
+  Future<void> _forceSync() async {
+    final result = await AppState().syncNow();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sinkronisasi SQLite ⇌ Firestore berhasil! 48 data tersinkron.'),
-        backgroundColor: AppColors.success,
+      SnackBar(
+        content: Text(result.message),
+        backgroundColor: result.success ? AppColors.success : AppColors.error,
       ),
     );
   }
 
-  void _logout() {
+  Future<void> _logout() async {
+    await AppState().logout();
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const LoginScreen()),
       (route) => false,
+    );
+  }
+
+  void _showManageMembersSheet(AppState state) {
+    final canManage = RbacService.canManageOrg(state.currentUser.role);
+    final nameCtrl = TextEditingController();
+    final nimCtrl = TextEditingController();
+    final divCtrl = TextEditingController();
+    String selectedDiv = state.divisions.isNotEmpty ? state.divisions.first.name : 'Divisi PSDM';
+    String selectedRole = 'Anggota';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.78,
+          maxChildSize: 0.92,
+          builder: (_, scrollCtrl) => ListView(
+            controller: scrollCtrl,
+            padding: const EdgeInsets.all(20),
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Kelola Anggota & Divisi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  StatusBadge.blue('Kode: ${state.currentInviteCode}'),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (!canManage)
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFBEB),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    'Hanya Admin / Ketua BEM yang dapat mengubah peran anggota atau menambah divisi.',
+                    style: TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
+                  ),
+                ),
+              const Text('Daftar Divisi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: state.divisions
+                    .map(
+                      (d) => Chip(
+                        label: Text(d.name, style: const TextStyle(fontSize: 11.5)),
+                        onDeleted: canManage ? () {
+                          state.removeDivision(d.id);
+                          setSheetState(() {});
+                        } : null,
+                      ),
+                    )
+                    .toList(),
+              ),
+              if (canManage) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: divCtrl,
+                        decoration: const InputDecoration(hintText: 'Nama divisi baru...', isDense: true),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (divCtrl.text.trim().isNotEmpty) {
+                          state.addDivision(divCtrl.text);
+                          divCtrl.clear();
+                          setSheetState(() {});
+                        }
+                      },
+                      child: const Text('Tambah'),
+                    ),
+                  ],
+                ),
+              ],
+              const Divider(height: 24),
+              const Text('Anggota Organisasi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              ...state.members.map(
+                (m) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(m.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  subtitle: Text('${m.nim} • ${m.division} • ${m.role}', style: const TextStyle(fontSize: 11.5)),
+                  trailing: canManage
+                      ? PopupMenuButton<String>(
+                          onSelected: (value) {
+                            if (value == 'remove') {
+                              state.removeMember(m.id);
+                            } else {
+                              state.updateMemberRole(m.id, role: value);
+                            }
+                            setSheetState(() {});
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'Admin / Ketua BEM', child: Text('Jadikan Admin / Ketua BEM')),
+                            PopupMenuItem(value: 'Bendahara', child: Text('Jadikan Bendahara')),
+                            PopupMenuItem(value: 'Ketua Divisi', child: Text('Jadikan Ketua Divisi')),
+                            PopupMenuItem(value: 'Anggota', child: Text('Jadikan Anggota')),
+                            PopupMenuItem(value: 'remove', child: Text('Keluarkan Anggota')),
+                          ],
+                        )
+                      : null,
+                ),
+              ),
+              if (canManage) ...[
+                const Divider(height: 24),
+                const Text('Tambah Anggota Baru', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nama Lengkap', isDense: true)),
+                const SizedBox(height: 8),
+                TextField(controller: nimCtrl, decoration: const InputDecoration(labelText: 'NIM', isDense: true)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: selectedDiv,
+                  items: state.divisions.map((d) => DropdownMenuItem(value: d.name, child: Text(d.name))).toList(),
+                  onChanged: (v) => setSheetState(() => selectedDiv = v ?? selectedDiv),
+                  decoration: const InputDecoration(labelText: 'Divisi', isDense: true),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: selectedRole,
+                  items: const [
+                    DropdownMenuItem(value: 'Admin / Ketua BEM', child: Text('Admin / Ketua BEM')),
+                    DropdownMenuItem(value: 'Bendahara', child: Text('Bendahara')),
+                    DropdownMenuItem(value: 'Ketua Divisi', child: Text('Ketua Divisi')),
+                    DropdownMenuItem(value: 'Anggota', child: Text('Anggota')),
+                  ],
+                  onChanged: (v) => setSheetState(() => selectedRole = v ?? 'Anggota'),
+                  decoration: const InputDecoration(labelText: 'Peran', isDense: true),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: () {
+                    if (nameCtrl.text.trim().isEmpty) return;
+                    state.addMember(
+                      name: nameCtrl.text,
+                      nim: nimCtrl.text,
+                      division: selectedDiv,
+                      role: selectedRole,
+                    );
+                    nameCtrl.clear();
+                    nimCtrl.clear();
+                    setSheetState(() {});
+                  },
+                  child: const Text('Simpan Anggota'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -169,12 +336,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: const [
                                   Text('Arsitektur Offline-First', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                                  Text('SQLite Lokal ke Firebase Cloud', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                  Text('SQLite Lokal ke Supabase Cloud', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                                 ],
                               ),
                             ],
                           ),
-                          StatusBadge.blue('Tersinkron Penuh'),
+                          StatusBadge.blue(state.syncStatusLabel),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -183,14 +350,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
-                            children: const [
-                              Icon(Icons.schedule_rounded, size: 13, color: AppColors.textSecondary),
-                              SizedBox(width: 4),
-                              Text('Baru saja (09:42 WIB) • 48 Catatan', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            children: [
+                              const Icon(Icons.schedule_rounded, size: 13, color: AppColors.textSecondary),
+                              const SizedBox(width: 4),
+                              Text(
+                                '${state.lastSync} • ${state.pendingSyncCount} Pending',
+                                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                              ),
                             ],
                           ),
                           ElevatedButton.icon(
-                            onPressed: _forceSync,
+                            onPressed: state.isSyncing ? null : _forceSync,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primary,
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -249,7 +419,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ],
                           ),
                           OutlinedButton.icon(
-                            onPressed: () {},
+                            onPressed: () async {
+                              await Clipboard.setData(ClipboardData(text: state.currentInviteCode));
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Kode undangan ${state.currentInviteCode} disalin ke clipboard.'),
+                                ),
+                              );
+                            },
                             style: OutlinedButton.styleFrom(
                               backgroundColor: const Color(0xFFEFF6FF),
                               side: BorderSide.none,
@@ -261,26 +439,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ],
                       ),
-                      const Text('Total 8 Pengurus Aktif', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                      Text('Total ${state.members.length} Pengurus Aktif', style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                       const SizedBox(height: 12),
 
-                      _buildMemberRow('DF', 'Dhede Febrian P.', 'Anda', 'Ketua Pelaksana LDKM', true),
-                      const SizedBox(height: 8),
-                      _buildMemberRow('FL', 'Fasha Luthfi', null, 'Sekretaris Divisi', false),
-                      const SizedBox(height: 8),
-                      _buildMemberRow('AF', 'Affan Maulana', null, 'Bendahara Divisi', false),
-                      const SizedBox(height: 8),
-                      _buildMemberRow('AJ', 'Ahmad Jaiz', null, 'Koordinator Lapangan', false),
-                      const SizedBox(height: 12),
+                      ...state.members.take(4).map((m) {
+                        final initials = m.name.split(' ').map((e) => e[0]).take(2).join();
+                        final isMe = m.name == state.currentUser.name;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _buildMemberRow(initials, m.name, isMe ? 'Anda' : null, m.role, isMe),
+                        );
+                      }),
+                      const SizedBox(height: 4),
 
                       SizedBox(
                         width: double.infinity,
                         height: 38,
                         child: OutlinedButton.icon(
-                          onPressed: () {},
+                          onPressed: () => _showManageMembersSheet(state),
                           style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFEFF6FF), side: BorderSide.none),
                           icon: const Icon(Icons.group_add_outlined, size: 16, color: AppColors.primary),
-                          label: const Text('Kelola Semua Anggota (8 Orang)', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                          label: Text(
+                            'Kelola Semua Anggota (${state.members.length} Orang)',
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                          ),
                         ),
                       ),
                     ],
@@ -288,7 +470,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // 5. Preferensi & Notifikasi FCM
+                // 5. Preferensi & Notifikasi Realtime Supabase
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -296,27 +478,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: Column(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Preferensi & Notifikasi FCM', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
+                      const Text('Preferensi & Notifikasi Aplikasi', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 10),
 
                       SwitchListTile(
-                        value: _fcmRapat,
-                        onChanged: (v) => setState(() => _fcmRapat = v),
+                        value: state.notifRapatEnabled,
+                        onChanged: (v) => state.setNotificationPrefs(rapat: v),
                         title: const Text('Notifikasi Rapat Mendadak', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                        subtitle: const Text('Push notification H-2 jam sebelum rapat', style: TextStyle(fontSize: 11)),
-                        activeColor: AppColors.primary,
+                        subtitle: const Text('Pengingat H-2 jam sebelum rapat dimulai', style: TextStyle(fontSize: 11)),
+                        activeThumbColor: AppColors.primary,
                         contentPadding: EdgeInsets.zero,
                       ),
                       const Divider(height: 1),
                       SwitchListTile(
-                        value: _fcmKas,
-                        onChanged: (v) => setState(() => _fcmKas = v),
+                        value: state.notifKasEnabled,
+                        onChanged: (v) => state.setNotificationPrefs(kas: v),
                         title: const Text('Pengingat Kas & LPJ', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                         subtitle: const Text('Pemberitahuan tenggat iuran dan draf laporan', style: TextStyle(fontSize: 11)),
-                        activeColor: AppColors.primary,
+                        activeThumbColor: AppColors.primary,
                         contentPadding: EdgeInsets.zero,
                       ),
                       const SizedBox(height: 10),
@@ -331,17 +515,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
-                              children: const [
-                                Icon(Icons.account_balance_rounded, size: 16, color: AppColors.primary),
-                                SizedBox(width: 8),
-                                Text('Organisasi Aktif: BEM FT 2025', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                              children: [
+                                const Icon(Icons.account_balance_rounded, size: 16, color: AppColors.primary),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Organisasi Aktif: ${state.currentOrg}',
+                                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                                ),
                               ],
                             ),
-                            const Text('Ganti', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                            GestureDetector(
+                              onTap: () {
+                                final nextOrg = state.organizations.firstWhere(
+                                  (o) => o.id != state.currentOrgId,
+                                  orElse: () => state.organizations.first,
+                                );
+                                state.switchOrganization(nextOrg);
+                              },
+                              child: const Text('Ganti', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                            ),
                           ],
                         ),
                       ),
                     ],
+                  ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -359,45 +556,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: const [
-                          Text('Log Aktivitas Terakhir (Audit UM-10)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                          Text('Riwayat', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                        children: [
+                          const Text('Log Aktivitas Terakhir (Audit UM-10)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                          Text('${state.activityLogs.length} Catatan', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary)),
                         ],
                       ),
                       const SizedBox(height: 12),
 
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          CircleAvatar(radius: 3, backgroundColor: AppColors.primary),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Menyetujui draf proposal LDKM 2025', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-                                Text('Hari ini, 08:30 WIB • ID Transaksi #LDKM-091', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
-                              ],
-                            ),
+                      ...state.activityLogs.take(4).map(
+                        (log) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(top: 5),
+                                child: CircleAvatar(radius: 3, backgroundColor: AppColors.primary),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('${log.actorName}: ${log.action}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                                    Text('${log.timeText} • ${log.detail}', style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          CircleAvatar(radius: 3, backgroundColor: Color(0xFFF59E0B)),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Presensi Rapat Koordinasi PSDM', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-                                Text('Kemarin, 19:15 WIB • Ruang Rapat 2', style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),

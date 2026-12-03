@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'core/config/supabase_config.dart';
+import 'core/state/app_state.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/screens/login_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await SupabaseConfig.initializeIfConfigured();
+  await AppState().initialize();
 
   // Set system UI overlay style for crisp status bar
   SystemChrome.setSystemUIOverlayStyle(

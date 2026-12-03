@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/rbac_service.dart';
+import '../../../core/services/wa_launcher_service.dart';
+import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/status_badge.dart';
 
@@ -31,10 +34,46 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
     super.dispose();
   }
 
-  void _sendBroadcast() {
+  Future<void> _sendBroadcast() async {
+    final state = AppState();
+    if (!RbacService.canSendBroadcast(state.currentUser.role)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Hanya Admin atau Ketua Divisi yang dapat mengirim broadcast.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    const targets = ['Semua Anggota', 'Pengurus & BPH', "Panitia LDKM '25", 'Per Divisi Khusus'];
+    const priorities = ['Urgent', 'Agenda', 'Umum'];
+    final title = _titleController.text.trim();
+    final content = _contentController.text.trim();
+    if (title.isEmpty || content.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Judul dan isi pengumuman wajib diisi.')),
+      );
+      return;
+    }
+
+    state.sendBroadcast(
+      title: title,
+      content: content,
+      target: targets[_selectedTarget],
+      priority: priorities[_selectedPriority],
+      pushEnabled: _pushEnabled,
+      waEnabled: _waBotEnabled,
+    );
+
+    if (_waBotEnabled) {
+      await WaLauncherService.openWhatsApp(message: '*[$title]*\n\n$content');
+    }
+
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Broadcast terkirim secara instan ke 24 penerima via Push FCM & WhatsApp Bot!'),
+        content: Text('Broadcast tersimpan & dikirim melalui notifikasi aplikasi serta WhatsApp!'),
         backgroundColor: AppColors.success,
       ),
     );
@@ -121,7 +160,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.border),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6, offset: const Offset(0, 2)),
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 6, offset: const Offset(0, 2)),
                 ],
               ),
               child: Column(
@@ -236,7 +275,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Terkirim langsung via Push Notification & integrasi jalur resmi WhatsApp Bot BEM FT.',
+                      'Terkirim langsung via Notifikasi Aplikasi & WhatsApp BEM FT.',
                       style: TextStyle(fontSize: 10.5, color: Color(0xFF92400E)),
                     ),
                   ),
@@ -347,14 +386,16 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.border),
               ),
-              child: Column(
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
                 children: [
                   SwitchListTile(
                     value: _pushEnabled,
                     onChanged: (v) => setState(() => _pushEnabled = v),
                     title: const Text('Push Notification Aplikasi', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                     subtitle: const Text('Layar kunci & banner pop-up', style: TextStyle(fontSize: 11)),
-                    activeColor: AppColors.primary,
+                    activeThumbColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                   ),
                   const Divider(height: 1),
@@ -363,10 +404,11 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                     onChanged: (v) => setState(() => _waBotEnabled = v),
                     title: const Text('Salinan ke Grup WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                     subtitle: const Text('Forward via bot ke room grup', style: TextStyle(fontSize: 11)),
-                    activeColor: AppColors.primary,
+                    activeThumbColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                   ),
                 ],
+              ),
               ),
             ),
             const SizedBox(height: 18),

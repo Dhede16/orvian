@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import '../../../core/services/rbac_service.dart';
+import '../../../core/services/wa_launcher_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/models/app_models.dart';
@@ -25,6 +28,16 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
       if (_selectedTab == 2) return d.status == 'Verifikasi Struk';
       return true;
     }).toList();
+
+    final totalMembers = state.duesList.length;
+    final paidMembers = state.duesList.where((d) => d.status == 'Lunas').length;
+    final arrearsMembers = state.duesList.where((d) => d.status == 'Menunggak').length;
+    final verifyingMembers = state.duesList.where((d) => d.status == 'Verifikasi Struk').length;
+    final collected = state.duesList
+        .where((d) => d.status == 'Lunas')
+        .fold<int>(0, (sum, d) => sum + d.amount);
+    final target = totalMembers * 25000;
+    final progress = target == 0 ? 0.0 : collected / target;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -58,7 +71,7 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0F3E99).withOpacity(0.3),
+                    color: const Color(0xFF0F3E99).withValues(alpha: 0.3),
                     blurRadius: 16,
                     offset: const Offset(0, 8),
                   ),
@@ -83,7 +96,7 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.18),
+                          color: Colors.white.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Text('Rp 25.000 / bln', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -97,14 +110,14 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text('Terkumpul Periode Ini', style: TextStyle(fontSize: 11.5, color: Colors.white70)),
-                          SizedBox(height: 2),
-                          Text('Rp 850.000', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white)),
-                          Text('Target: Rp 1.250.000', style: TextStyle(fontSize: 11, color: Colors.white70)),
+                        children: [
+                          const Text('Terkumpul Periode Ini', style: TextStyle(fontSize: 11.5, color: Colors.white70)),
+                          const SizedBox(height: 2),
+                          Text(currencyFormat.format(collected), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white)),
+                          Text('Target: ${currencyFormat.format(target)}', style: const TextStyle(fontSize: 11, color: Colors.white70)),
                         ],
                       ),
-                      // 68% circular gauge
+                      // Circular gauge
                       Stack(
                         alignment: Alignment.center,
                         children: [
@@ -112,13 +125,13 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                             width: 54,
                             height: 54,
                             child: CircularProgressIndicator(
-                              value: 0.68,
+                              value: progress,
                               strokeWidth: 6,
                               backgroundColor: Colors.white24,
                               valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
                             ),
                           ),
-                          const Text('68%', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
+                          Text('${(progress * 100).round()}%', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
                         ],
                       ),
                     ],
@@ -127,11 +140,11 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
 
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
-                    child: const LinearProgressIndicator(
-                      value: 0.68,
+                    child: LinearProgressIndicator(
+                      value: progress,
                       minHeight: 6,
                       backgroundColor: Colors.white24,
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
+                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -142,19 +155,19 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
+                            color: Colors.white.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Row(
-                            children: const [
-                              CircleAvatar(radius: 3.5, backgroundColor: Color(0xFFF59E0B)),
-                              SizedBox(width: 6),
+                            children: [
+                              const CircleAvatar(radius: 3.5, backgroundColor: Color(0xFFF59E0B)),
+                              const SizedBox(width: 6),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('34 Anggota', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
-                                    Text('Sudah Lunas', style: TextStyle(fontSize: 10, color: Colors.white70)),
+                                    Text('$paidMembers Anggota', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                                    const Text('Sudah Lunas', style: TextStyle(fontSize: 10, color: Colors.white70)),
                                   ],
                                 ),
                               ),
@@ -167,19 +180,19 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
+                            color: Colors.white.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Row(
-                            children: const [
-                              CircleAvatar(radius: 3.5, backgroundColor: Color(0xFFF87171)),
-                              SizedBox(width: 6),
+                            children: [
+                              const CircleAvatar(radius: 3.5, backgroundColor: Color(0xFFF87171)),
+                              const SizedBox(width: 6),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('16 Menunggak', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
-                                    Text('Perlu Ditagih', style: TextStyle(fontSize: 10, color: Colors.white70)),
+                                    Text('$arrearsMembers Menunggak', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                                    const Text('Perlu Ditagih', style: TextStyle(fontSize: 10, color: Colors.white70)),
                                   ],
                                 ),
                               ),
@@ -199,11 +212,20 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () {
+                    onPressed: () async {
+                      final arrearsList = state.duesList.where((m) => m.status == 'Menunggak').toList();
+                      final names = arrearsList.map((e) => e.name).join(', ');
+                      final msg = 'Halo rekan pengurus BEM FT ($names), mohon melunasi iuran kas wajib bulan ${state.duesPeriod} sebesar Rp 25.000/bln melalui rekening Bank Mandiri atau Bendahara.';
+                      final launched = await WaLauncherService.openWhatsApp(message: msg);
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Membuka WhatsApp Bot untuk 16 penunggak dengan template otomatis...'),
-                          backgroundColor: Color(0xFF16A34A),
+                        SnackBar(
+                          content: Text(
+                            launched
+                                ? 'Membuka WhatsApp untuk pengingat $arrearsMembers penunggak...'
+                                : 'Pesan tagihan WhatsApp disalin ke clipboard untuk $arrearsMembers penunggak.',
+                          ),
+                          backgroundColor: const Color(0xFF16A34A),
                         ),
                       );
                     },
@@ -214,9 +236,9 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     icon: const Icon(Icons.send_rounded, size: 16),
-                    label: const Text(
-                      'Tagih Massal WA (16)',
-                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                    label: Text(
+                      'Tagih Massal WA ($arrearsMembers)',
+                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
                     ),
                   ),
                 ),
@@ -229,8 +251,20 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: IconButton(
-                    icon: const Icon(Icons.playlist_add_check_rounded, color: AppColors.primary),
-                    onPressed: () {},
+                    tooltip: 'Unggah Bukti Bayar Iuran Saya (KU-08)',
+                    icon: const Icon(Icons.upload_file_rounded, color: AppColors.primary),
+                    onPressed: () async {
+                      String filename = 'bukti_iuran_${DateTime.now().millisecondsSinceEpoch}.jpg';
+                      try {
+                        final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+                        if (picked != null) filename = picked.name;
+                      } catch (_) {}
+                      state.submitDuesProof(state.currentUser.name, filename);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Bukti iuran ($filename) diunggah untuk verifikasi Bendahara.')),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -247,11 +281,11 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildTabPill(0, 'Semua (50)'),
+                  _buildTabPill(0, 'Semua ($totalMembers)'),
                   const SizedBox(width: 8),
-                  _buildTabPill(1, 'Menunggak (16)', dotColor: const Color(0xFFDC2626)),
+                  _buildTabPill(1, 'Menunggak ($arrearsMembers)', dotColor: const Color(0xFFDC2626)),
                   const SizedBox(width: 8),
-                  _buildTabPill(2, 'Verifikasi Bukti (2)', dotColor: const Color(0xFFF59E0B)),
+                  _buildTabPill(2, 'Verifikasi Bukti ($verifyingMembers)', dotColor: const Color(0xFFF59E0B)),
                 ],
               ),
             ),
@@ -402,9 +436,14 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                 if (member.status == 'Menunggak') ...[
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () {
+                      onPressed: () async {
+                        final msg = 'Halo ${member.name}, pengingat iuran kas wajib BEM FT sebesar ${currencyFormat.format(member.amount)} (${member.unpaidMonths} bulan). Mohon segera konfirmasi ke Bendahara ya!';
+                        final ok = await WaLauncherService.openWhatsApp(phone: member.phone, message: msg);
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Tagihan WhatsApp dikirim ke ${member.name}')),
+                          SnackBar(
+                            content: Text(ok ? 'Membuka WhatsApp untuk ${member.name}' : 'Pesan WA untuk ${member.name} disalin ke clipboard.'),
+                          ),
                         );
                       },
                       style: OutlinedButton.styleFrom(
@@ -420,6 +459,16 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () {
+                        if (!RbacService.canVerifyDues(AppState().currentUser.role)) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Hanya Bendahara yang dapat membukukan pembayaran iuran.'),
+                              backgroundColor: AppColors.error,
+                            ),
+                          );
+                          return;
+                        }
+                        setState(() => AppState().markDuesPaid(member.name));
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('Pembayaran kas ${member.name} berhasil dibukukan!')),
                         );
@@ -435,7 +484,18 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                 ] else if (member.status == 'Verifikasi Struk') ...[
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () {},
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: Text('Bukti Transfer • ${member.name}'),
+                            content: Text('Berkas bukti: ${member.proofFilename ?? 'Tidak tersedia'}\nNominal: ${currencyFormat.format(member.amount)}'),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Tutup')),
+                            ],
+                          ),
+                        );
+                      },
                       style: OutlinedButton.styleFrom(
                         backgroundColor: const Color(0xFFEFF6FF),
                         side: BorderSide.none,
@@ -449,6 +509,16 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () {
+                        if (!RbacService.canVerifyDues(AppState().currentUser.role)) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Hanya Bendahara yang dapat memverifikasi bukti iuran.'),
+                              backgroundColor: AppColors.error,
+                            ),
+                          );
+                          return;
+                        }
+                        setState(() => AppState().verifyDuesPayment(member.name));
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('Bukti transfer ${member.name} berhasil diverifikasi!')),
                         );

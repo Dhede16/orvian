@@ -1,4 +1,8 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../../core/models/app_models.dart';
+import '../../../core/services/wa_launcher_service.dart';
+import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/status_badge.dart';
 
@@ -10,9 +14,96 @@ class ProposalTrackingScreen extends StatefulWidget {
 }
 
 class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
+  void _showNewProposalDialog(AppState state) {
+    final titleCtrl = TextEditingController();
+    final budgetCtrl = TextEditingController(text: '5000000');
+    final deadlineCtrl = TextEditingController(text: '20 Nov 2025');
+    String docType = 'Proposal';
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          title: const Text('Ajukan Proposal / LPJ Baru'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: docType,
+                items: const [
+                  DropdownMenuItem(value: 'Proposal', child: Text('Proposal Kegiatan')),
+                  DropdownMenuItem(value: 'LPJ', child: Text('LPJ Kegiatan')),
+                ],
+                onChanged: (v) => setDlg(() => docType = v ?? 'Proposal'),
+                decoration: const InputDecoration(labelText: 'Jenis Dokumen'),
+              ),
+              const SizedBox(height: 8),
+              TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: 'Judul Dokumen')),
+              const SizedBox(height: 8),
+              TextField(controller: budgetCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Anggaran (Rp)')),
+              const SizedBox(height: 8),
+              TextField(controller: deadlineCtrl, decoration: const InputDecoration(labelText: 'Tenggat')),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Batal')),
+            ElevatedButton(
+              onPressed: () {
+                if (titleCtrl.text.trim().isEmpty) return;
+                state.addProposal(
+                  ProposalItem(
+                    id: 'PROP-${DateTime.now().millisecondsSinceEpoch}',
+                    docType: docType,
+                    title: titleCtrl.text.trim(),
+                    budget: int.tryParse(budgetCtrl.text) ?? 0,
+                    deadline: deadlineCtrl.text.trim(),
+                    status: 'Draf Divisi',
+                    picName: state.currentUser.name,
+                  ),
+                );
+                Navigator.of(ctx).pop();
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickRevisionFile(AppState state, ProposalItem item) async {
+    String fileName = 'Revisi_${item.id}.pdf';
+    try {
+      final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'docx']);
+      if (files.isNotEmpty) {
+        fileName = files.first.name;
+      }
+    } catch (_) {}
+    state.updateProposalFile(item.id, fileName);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Berkas $fileName diunggah ke antrean sinkronisasi!')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final state = AppState();
+    return ListenableBuilder(
+      listenable: state,
+      builder: (context, _) {
+        final activeProp = state.proposals.isNotEmpty
+            ? state.proposals.first
+            : const ProposalItem(
+                id: 'PROP-DEFAULT',
+                title: 'Proposal Kegiatan LDKM 2025',
+                budget: 18500000,
+                stage: 3,
+                status: 'Pengesahan Dekanat',
+                deadline: '15 Nov 2025',
+                picName: 'Dhede Febrian P.',
+              );
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Pengajuan Surat & Proposal'),
@@ -21,8 +112,11 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.more_vert_rounded), onPressed: () {}),
-          IconButton(icon: const Icon(Icons.account_circle_outlined, size: 26), onPressed: () {}),
+          IconButton(
+            tooltip: 'Ajukan Proposal/LPJ Baru',
+            icon: const Icon(Icons.add_circle_outline_rounded),
+            onPressed: () => _showNewProposalDialog(state),
+          ),
           const SizedBox(width: 8),
         ],
       ),
@@ -47,20 +141,20 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('Status Alur Pengesahan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                      StatusBadge.amber('Tahap 3 dari 4'),
+                      StatusBadge.amber('Tahap ${activeProp.stage} dari 4'),
                     ],
                   ),
                   const SizedBox(height: 16),
 
                   Row(
                     children: [
-                      _buildStep(title: 'Draf Divisi', isCompleted: true, isActive: false),
-                      _buildStepLine(isCompleted: true),
-                      _buildStep(title: 'Review BEM', isCompleted: true, isActive: false),
-                      _buildStepLine(isCompleted: true),
-                      _buildStep(title: 'Pengesahan', isCompleted: false, isActive: true),
-                      _buildStepLine(isCompleted: false),
-                      _buildStep(title: 'Pencairan', isCompleted: false, isActive: false),
+                      _buildStep(title: 'Draf Divisi', isCompleted: activeProp.stage > 1, isActive: activeProp.stage == 1),
+                      _buildStepLine(isCompleted: activeProp.stage > 1),
+                      _buildStep(title: 'Review BEM', isCompleted: activeProp.stage > 2, isActive: activeProp.stage == 2),
+                      _buildStepLine(isCompleted: activeProp.stage > 2),
+                      _buildStep(title: 'Pengesahan', isCompleted: activeProp.stage > 3, isActive: activeProp.stage == 3),
+                      _buildStepLine(isCompleted: activeProp.stage > 3),
+                      _buildStep(title: 'Pencairan', isCompleted: activeProp.stage >= 4, isActive: false),
                     ],
                   ),
                 ],
@@ -128,9 +222,9 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
 
                   const Text('JUDUL LENGKAP', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                   const SizedBox(height: 2),
-                  const Text(
-                    'Proposal Kegiatan Latihan Dasar Kepemimpinan Mahasiswa (LDKM) 2025',
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                  Text(
+                    activeProp.title,
+                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 12),
 
@@ -228,7 +322,7 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
               width: double.infinity,
               height: 44,
               child: OutlinedButton.icon(
-                onPressed: () {},
+                onPressed: () => _pickRevisionFile(state, activeProp),
                 style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFEFF6FF), side: BorderSide.none),
                 icon: const Icon(Icons.upload_file_rounded, size: 18, color: AppColors.primary),
                 label: const Text('+ Unggah Revisi Berkas Terbaru', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
@@ -292,13 +386,14 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
               height: 48,
               child: ElevatedButton.icon(
                 onPressed: () {
+                  state.advanceProposalStage(activeProp.id);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Pembaruan berkas dikirimkan ke Dekanat FT via email kampus!')),
+                    SnackBar(content: Text('Status diperbarui ke tahap ${activeProp.stage < 4 ? activeProp.stage + 1 : 4}!')),
                   );
                 },
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
                 icon: const Icon(Icons.mark_email_read_outlined, size: 18),
-                label: const Text('Kirim Pembaruan ke Dekanat', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                label: const Text('Naikkan Tahap / Kirim ke Dekanat', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
               ),
             ),
             const SizedBox(height: 8),
@@ -306,9 +401,14 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
               width: double.infinity,
               height: 44,
               child: OutlinedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Membuka pesan WhatsApp reminder untuk Pembina & WD III...')),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await WaLauncherService.openWhatsApp(
+                    message: 'Yth. Pembina / WD III, mohon persetujuan ${activeProp.title} (Tenggat: ${activeProp.deadline}). Terima kasih.',
+                  );
+                  if (!mounted) return;
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('Pesan WhatsApp reminder Pembina & WD III disiapkan!')),
                   );
                 },
                 style: OutlinedButton.styleFrom(backgroundColor: const Color(0xFFFEF3C7), side: BorderSide.none),
@@ -320,6 +420,8 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 
@@ -409,7 +511,11 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Pratinjau berkas dibuka.')),
+                    );
+                  },
                   style: OutlinedButton.styleFrom(
                     backgroundColor: const Color(0xFFEFF6FF),
                     side: BorderSide.none,
@@ -423,7 +529,11 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Berkas berhasil diunduh.')),
+                    );
+                  },
                   style: OutlinedButton.styleFrom(
                     backgroundColor: const Color(0xFFEFF6FF),
                     side: BorderSide.none,

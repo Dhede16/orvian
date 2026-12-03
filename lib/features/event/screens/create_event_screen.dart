@@ -17,13 +17,28 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       TextEditingController(text: 'Villa Bukit Pinus, Bogor');
   final TextEditingController _capacityController = TextEditingController(text: '100');
   final TextEditingController _budgetController = TextEditingController(text: '18500000');
+  final TextEditingController _startDateController = TextEditingController();
+  final TextEditingController _endDateController = TextEditingController();
 
+  DateTime _startDate = DateTime(2025, 11, 22);
+  DateTime _endDate = DateTime(2025, 11, 24);
   String _selectedDivision = 'PSDM';
   bool _isPriority = true;
   bool _reminderProposal = true;
   bool _reminderLpj = true;
 
   final List<String> _divisions = ['PSDM', 'Kominfo', 'Minat Bakat', 'Pengmas', 'BPH Inti'];
+  static const List<String> _months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _startDateController.text = _formatDate(_startDate);
+    _endDateController.text = _formatDate(_endDate);
+  }
 
   @override
   void dispose() {
@@ -31,19 +46,58 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     _locationController.dispose();
     _capacityController.dispose();
     _budgetController.dispose();
+    _startDateController.dispose();
+    _endDateController.dispose();
     super.dispose();
   }
 
+  String _formatDate(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')} ${_months[date.month - 1]} ${date.year}';
+
+  int _parseNumber(String text) =>
+      int.tryParse(text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+
+  Future<void> _pickDate({required bool isStart}) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: isStart ? _startDate : _endDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+    );
+    if (picked == null) return;
+
+    setState(() {
+      if (isStart) {
+        _startDate = picked;
+        if (_endDate.isBefore(_startDate)) _endDate = _startDate;
+        _startDateController.text = _formatDate(_startDate);
+        _endDateController.text = _formatDate(_endDate);
+      } else {
+        _endDate = picked.isBefore(_startDate) ? _startDate : picked;
+        _endDateController.text = _formatDate(_endDate);
+      }
+    });
+  }
+
   void _saveEvent() {
+    if (_titleController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Judul event wajib diisi.')),
+      );
+      return;
+    }
+
     final newEvent = EventItem(
       id: 'EV-${DateTime.now().millisecondsSinceEpoch}',
-      title: _titleController.text,
+      title: _titleController.text.trim(),
       category: 'Divisi $_selectedDivision',
-      dateText: '22 – 24 Nov 2025',
-      location: _locationController.text,
-      capacity: int.tryParse(_capacityController.text) ?? 100,
+      dateText: '${_formatDate(_startDate)} – ${_formatDate(_endDate)}',
+      location: _locationController.text.trim().isEmpty
+          ? 'Lokasi belum ditentukan'
+          : _locationController.text.trim(),
+      capacity: _parseNumber(_capacityController.text),
       registered: 0,
-      budgetTarget: int.tryParse(_budgetController.text) ?? 18500000,
+      budgetTarget: _parseNumber(_budgetController.text),
       budgetRealized: 0,
       isPriority: _isPriority,
       status: 'Mendatang',
@@ -192,7 +246,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         Switch(
                           value: _isPriority,
                           onChanged: (val) => setState(() => _isPriority = val),
-                          activeColor: AppColors.primary,
+                          activeThumbColor: AppColors.primary,
                         ),
                       ],
                     ),
@@ -213,14 +267,15 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text('Mulai Kegiatan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                            SizedBox(height: 6),
+                          children: [
+                            const Text('Mulai Kegiatan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
                             TextField(
                               readOnly: true,
-                              decoration: InputDecoration(
+                              controller: _startDateController,
+                              onTap: () => _pickDate(isStart: true),
+                              decoration: const InputDecoration(
                                 prefixIcon: Icon(Icons.calendar_today_rounded, size: 16),
-                                hintText: '22 Nov 2025',
                               ),
                             ),
                           ],
@@ -230,14 +285,15 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text('Selesai Kegiatan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                            SizedBox(height: 6),
+                          children: [
+                            const Text('Selesai Kegiatan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
                             TextField(
                               readOnly: true,
-                              decoration: InputDecoration(
+                              controller: _endDateController,
+                              onTap: () => _pickDate(isStart: false),
+                              decoration: const InputDecoration(
                                 prefixIcon: Icon(Icons.calendar_today_rounded, size: 16),
-                                hintText: '24 Nov 2025',
                               ),
                             ),
                           ],
@@ -252,10 +308,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(8)),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.schedule_rounded, size: 13, color: AppColors.primary),
-                        SizedBox(width: 6),
-                        Text('Durasi kegiatan: 3 Hari (Jumat s/d Minggu)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                      children: [
+                        const Icon(Icons.schedule_rounded, size: 13, color: AppColors.primary),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Durasi kegiatan: ${_endDate.difference(_startDate).inDays + 1} Hari',
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary),
+                        ),
                       ],
                     ),
                   ),
@@ -324,21 +383,27 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
               badge: 'Otomatisasi Bot',
               child: Column(
                 children: [
-                  CheckboxListTile(
-                    value: _reminderProposal,
-                    onChanged: (val) => setState(() => _reminderProposal = val ?? true),
-                    title: const Text('Pengingat Tenggat Proposal Dekanat (H-3)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Kirim alarm berkala ke Sekretaris & PIC untuk approval ruang.', style: TextStyle(fontSize: 11)),
-                    activeColor: AppColors.primary,
-                    contentPadding: EdgeInsets.zero,
+                  Material(
+                    color: Colors.transparent,
+                    child: CheckboxListTile(
+                      value: _reminderProposal,
+                      onChanged: (val) => setState(() => _reminderProposal = val ?? true),
+                      title: const Text('Pengingat Tenggat Proposal Dekanat (H-3)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      subtitle: const Text('Kirim alarm berkala ke Sekretaris & PIC untuk approval ruang.', style: TextStyle(fontSize: 11)),
+                      activeColor: AppColors.primary,
+                      contentPadding: EdgeInsets.zero,
+                    ),
                   ),
-                  CheckboxListTile(
-                    value: _reminderLpj,
-                    onChanged: (val) => setState(() => _reminderLpj = val ?? true),
-                    title: const Text('Tenggat Laporan Pertanggungjawaban (LPJ) (H+7)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Sistem kas akan mengunci pembukuan jika LPJ belum terunggah.', style: TextStyle(fontSize: 11)),
-                    activeColor: AppColors.primary,
-                    contentPadding: EdgeInsets.zero,
+                  Material(
+                    color: Colors.transparent,
+                    child: CheckboxListTile(
+                      value: _reminderLpj,
+                      onChanged: (val) => setState(() => _reminderLpj = val ?? true),
+                      title: const Text('Tenggat Laporan Pertanggungjawaban (LPJ) (H+7)', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      subtitle: const Text('Sistem kas akan mengunci pembukuan jika LPJ belum terunggah.', style: TextStyle(fontSize: 11)),
+                      activeColor: AppColors.primary,
+                      contentPadding: EdgeInsets.zero,
+                    ),
                   ),
                 ],
               ),

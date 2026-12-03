@@ -16,8 +16,52 @@ class EventListScreen extends StatefulWidget {
 
 class _EventListScreenState extends State<EventListScreen> {
   int _selectedTab = 0; // 0: Mendatang, 1: Berlangsung, 2: Selesai
+  String _selectedCategory = 'Semua';
   final TextEditingController _searchController = TextEditingController();
   final currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+
+  void _showCategoryFilterSheet() {
+    const categories = [
+      'Semua',
+      'Divisi PSDM',
+      'Divisi Kominfo',
+      'Divisi Pengabdian Masyarakat',
+      'Divisi Minat Bakat',
+    ];
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Filter Kategori / Divisi Event', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: categories
+                  .map(
+                    (cat) => ChoiceChip(
+                      label: Text(cat),
+                      selected: _selectedCategory == cat,
+                      onSelected: (_) {
+                        setState(() => _selectedCategory = cat);
+                        Navigator.of(ctx).pop();
+                      },
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -33,7 +77,21 @@ class _EventListScreenState extends State<EventListScreen> {
       listenable: state,
       builder: (context, _) {
         final priorityEvent = state.events.firstWhere((e) => e.isPriority, orElse: () => state.events.first);
-        final otherEvents = state.events.where((e) => !e.isPriority).toList();
+        final query = _searchController.text.trim().toLowerCase();
+        final statusFilter = ['Mendatang', 'Berlangsung', 'Selesai'][_selectedTab];
+        final tabCounts = [
+          state.events.where((e) => e.status == 'Mendatang').length,
+          state.events.where((e) => e.status == 'Berlangsung').length,
+          state.events.where((e) => e.status == 'Selesai').length,
+        ];
+        final filteredEvents = state.events.where((event) {
+          if (event.isPriority || event.status != statusFilter) return false;
+          if (_selectedCategory != 'Semua' && event.category != _selectedCategory) return false;
+          if (query.isEmpty) return true;
+          return event.title.toLowerCase().contains(query) ||
+              event.category.toLowerCase().contains(query) ||
+              event.location.toLowerCase().contains(query);
+        }).toList();
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -104,6 +162,7 @@ class _EventListScreenState extends State<EventListScreen> {
                         child: TextField(
                           controller: _searchController,
                           style: const TextStyle(fontSize: 13),
+                          onChanged: (_) => setState(() {}),
                           decoration: const InputDecoration(
                             prefixIcon: Icon(Icons.search_rounded, size: 20, color: AppColors.textSecondary),
                             hintText: 'Cari nama event, divisi, atau lokasi...',
@@ -123,7 +182,7 @@ class _EventListScreenState extends State<EventListScreen> {
                       ),
                       child: IconButton(
                         icon: const Icon(Icons.tune_rounded, size: 20, color: AppColors.primary),
-                        onPressed: () {},
+                        onPressed: _showCategoryFilterSheet,
                       ),
                     ),
                   ],
@@ -139,9 +198,9 @@ class _EventListScreenState extends State<EventListScreen> {
                   ),
                   child: Row(
                     children: [
-                      _buildTabItem(index: 0, title: 'Mendatang', count: 4),
-                      _buildTabItem(index: 1, title: 'Berlangsung', count: 1),
-                      _buildTabItem(index: 2, title: 'Selesai', count: 12),
+                      _buildTabItem(index: 0, title: 'Mendatang', count: tabCounts[0]),
+                      _buildTabItem(index: 1, title: 'Berlangsung', count: tabCounts[1]),
+                      _buildTabItem(index: 2, title: 'Selesai', count: tabCounts[2]),
                     ],
                   ),
                 ),
@@ -186,7 +245,7 @@ class _EventListScreenState extends State<EventListScreen> {
                     border: Border.all(color: AppColors.border),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
+                        color: Colors.black.withValues(alpha: 0.04),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -215,7 +274,7 @@ class _EventListScreenState extends State<EventListScreen> {
                                 child: Image.network(
                                   'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800',
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) => const SizedBox(),
+                                  errorBuilder: (_, _, _) => const SizedBox(),
                                 ),
                               ),
                             ),
@@ -227,13 +286,20 @@ class _EventListScreenState extends State<EventListScreen> {
                             Positioned(
                               top: 12,
                               right: 12,
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.9),
-                                  shape: BoxShape.circle,
+                              child: GestureDetector(
+                                onTap: () => state.toggleEventPriority(priorityEvent.id),
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    priorityEvent.isPriority ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                                    size: 18,
+                                    color: AppColors.primary,
+                                  ),
                                 ),
-                                child: const Icon(Icons.bookmark_rounded, size: 18, color: AppColors.primary),
                               ),
                             ),
                             Positioned(
@@ -332,7 +398,9 @@ class _EventListScreenState extends State<EventListScreen> {
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(4),
                                           child: LinearProgressIndicator(
-                                            value: priorityEvent.registered / priorityEvent.capacity,
+                                            value: priorityEvent.capacity == 0
+                                                ? 0
+                                                : priorityEvent.registered / priorityEvent.capacity,
                                             minHeight: 4,
                                             backgroundColor: const Color(0xFFDBEAFE),
                                             valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
@@ -361,23 +429,25 @@ class _EventListScreenState extends State<EventListScreen> {
                                           ],
                                         ),
                                         const SizedBox(height: 6),
-                                        const Text(
-                                          'Rp 12.000.000',
-                                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                                        Text(
+                                          currencyFormat.format(priorityEvent.budgetRealized),
+                                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                                           overflow: TextOverflow.ellipsis,
                                         ),
-                                        const Text(
-                                          'Target: 18,5 Jt',
-                                          style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
+                                        Text(
+                                          'Target: ${currencyFormat.format(priorityEvent.budgetTarget)}',
+                                          style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary),
                                         ),
                                         const SizedBox(height: 6),
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(4),
-                                          child: const LinearProgressIndicator(
-                                            value: 0.65,
+                                          child: LinearProgressIndicator(
+                                            value: priorityEvent.budgetTarget == 0
+                                                ? 0
+                                                : priorityEvent.budgetRealized / priorityEvent.budgetTarget,
                                             minHeight: 4,
-                                            backgroundColor: Color(0xFFDBEAFE),
-                                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
+                                            backgroundColor: const Color(0xFFDBEAFE),
+                                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF59E0B)),
                                           ),
                                         ),
                                       ],
@@ -443,12 +513,14 @@ class _EventListScreenState extends State<EventListScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: const [
-                    Text(
-                      'Agenda Mendatang',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        'Agenda Mendatang',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                     Text(
@@ -463,8 +535,29 @@ class _EventListScreenState extends State<EventListScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // List of upcoming events
-                ...otherEvents.map((evt) => _buildEventCard(evt)),
+                // List of events matching the selected tab and search
+                if (filteredEvents.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 26),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: const [
+                        Icon(Icons.event_busy_rounded, size: 28, color: AppColors.textSecondary),
+                        SizedBox(height: 8),
+                        Text(
+                          'Belum ada event pada kategori ini',
+                          style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ...filteredEvents.map((evt) => _buildEventCard(evt)),
                 const SizedBox(height: 14),
 
                 // 6. Annual Summary banner
@@ -488,26 +581,26 @@ class _EventListScreenState extends State<EventListScreen> {
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
+                          children: [
                             Text(
-                              '15 Total Kegiatan',
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
+                              '${state.events.length} Total Kegiatan',
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
                             ),
                             Text(
-                              'Telah terealisasi tahun 2025',
-                              style: TextStyle(fontSize: 11, color: Colors.white70),
+                              '${state.events.where((e) => e.status == 'Selesai').length} selesai terealisasi tahun 2025',
+                              style: const TextStyle(fontSize: 11, color: Colors.white70),
                             ),
                           ],
                         ),
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
-                        children: const [
+                        children: [
                           Text(
-                            '92%',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
+                            '${state.events.isEmpty ? 0 : (state.events.map((e) => e.satisfactionScore).reduce((a, b) => a + b) / state.events.length * 20).round()}%',
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.white),
                           ),
-                          Text(
+                          const Text(
                             'Kepuasan Peserta',
                             style: TextStyle(fontSize: 10, color: Colors.white70),
                           ),
@@ -538,7 +631,7 @@ class _EventListScreenState extends State<EventListScreen> {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
+                      color: Colors.black.withValues(alpha: 0.06),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -603,9 +696,12 @@ class _EventListScreenState extends State<EventListScreen> {
                 const SizedBox(width: 8),
                 const Icon(Icons.calendar_month_outlined, size: 13, color: AppColors.textSecondary),
                 const SizedBox(width: 4),
-                Text(
-                  event.dateText,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                Flexible(
+                  child: Text(
+                    event.dateText,
+                    style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 const Spacer(),
                 const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
@@ -650,14 +746,20 @@ class _EventListScreenState extends State<EventListScreen> {
               ],
             ),
 
-            if (event.revisionTag != null) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(Icons.location_on_outlined, size: 13, color: AppColors.textSecondary),
-                  const SizedBox(width: 4),
-                  Text(event.location, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                  const SizedBox(width: 10),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.location_on_outlined, size: 13, color: AppColors.textSecondary),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    event.location,
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (event.revisionTag != null) ...[
+                  const SizedBox(width: 8),
                   const Icon(Icons.warning_amber_rounded, size: 13, color: AppColors.error),
                   const SizedBox(width: 4),
                   Text(
@@ -665,8 +767,8 @@ class _EventListScreenState extends State<EventListScreen> {
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.error),
                   ),
                 ],
-              ),
-            ],
+              ],
+            ),
           ],
         ),
       ),

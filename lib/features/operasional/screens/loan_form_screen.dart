@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/models/app_models.dart';
+import '../../../core/state/app_state.dart';
 
 class LoanFormScreen extends StatefulWidget {
-  const LoanFormScreen({super.key});
+  final InventoryItem? initialAsset;
+
+  const LoanFormScreen({super.key, this.initialAsset});
 
   @override
   State<LoanFormScreen> createState() => _LoanFormScreenState();
@@ -11,6 +15,7 @@ class LoanFormScreen extends StatefulWidget {
 class _LoanFormScreenState extends State<LoanFormScreen> {
   int _units = 1;
   int _borrowerType = 0; // 0: Divisi Internal, 1: Panitia / Eksternal
+  String? _selectedCode;
   bool _check1 = true;
   bool _check2 = true;
   bool _check3 = true;
@@ -20,6 +25,16 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
   final TextEditingController _angkatanController = TextEditingController(text: '2022');
   final TextEditingController _waController = TextEditingController(text: '081298457721');
   final TextEditingController _locationController = TextEditingController(text: 'Auditorium Gd. A Lt. 3');
+
+  InventoryItem? get _asset {
+    final inventory = AppState().inventory;
+    final code = _selectedCode ?? widget.initialAsset?.code;
+    if (code == null) return inventory.isEmpty ? null : inventory.first;
+    for (final item in inventory) {
+      if (item.code == code) return item;
+    }
+    return inventory.isEmpty ? null : inventory.first;
+  }
 
   @override
   void dispose() {
@@ -31,6 +46,13 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
   }
 
   void _submitLoan() {
+    final asset = _asset;
+    if (asset == null || asset.isLocked || asset.availableUnits == 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Aset ini tidak tersedia untuk dipinjam.')),
+      );
+      return;
+    }
     if (!_check4) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Harap setujui pernyataan tanggung jawab peminjaman.')),
@@ -38,17 +60,57 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
       return;
     }
 
+    final units = _units > asset.availableUnits ? asset.availableUnits : _units;
+    AppState().borrowAsset(
+      asset.code,
+      units,
+      borrower: _pjController.text.trim().isEmpty ? 'Peminjam' : _pjController.text.trim(),
+    );
+
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Peminjaman diajukan! Stok inventaris otomatis berkurang.'),
+      SnackBar(
+        content: Text('Peminjaman ${asset.name} diajukan! Stok berkurang $units unit.'),
         backgroundColor: AppColors.success,
       ),
     );
     Navigator.of(context).pop();
   }
 
+  void _showAssetPicker() {
+    final options = AppState()
+        .inventory
+        .where((item) => !item.isLocked && item.availableUnits > 0)
+        .toList();
+
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: options
+              .map(
+                (item) => ListTile(
+                  leading: const Icon(Icons.inventory_2_outlined, color: AppColors.primary),
+                  title: Text(item.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  subtitle: Text('${item.code} • Tersedia ${item.availableUnits} unit', style: const TextStyle(fontSize: 11)),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    setState(() {
+                      _selectedCode = item.code;
+                      _units = 1;
+                    });
+                  },
+                ),
+              )
+              .toList(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final asset = _asset;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -86,14 +148,14 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                     child: const Icon(Icons.shield_rounded, color: Colors.white, size: 16),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('PROTOKOL LOGISTIK  •  IN-02 & IN-06', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                        SizedBox(height: 2),
-                        Text(
-                          'Verifikasi fisik wajib dilakukan sebelum & sesudah peminjaman. Stok berkurang otomatis secara real-time di database SQLite-Firestore.',
+                        const Text('PROTOKOL LOGISTIK', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Verifikasi fisik wajib dilakukan sebelum & sesudah peminjaman. Stok berkurang otomatis secara real-time di database SQLite-Supabase.',
                           style: TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.35),
                         ),
                       ],
@@ -117,15 +179,18 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      Row(
+                    children: [
+                      const Row(
                         children: [
                           Icon(Icons.inventory_2_outlined, size: 16, color: AppColors.primary),
                           SizedBox(width: 6),
                           Text('Aset Pilihan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
                         ],
                       ),
-                      Text('⇄ Ganti', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      GestureDetector(
+                        onTap: _showAssetPicker,
+                        child: const Text('⇄ Ganti', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -151,16 +216,28 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text('Proyektor Epson EB-X400', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
-                              SizedBox(height: 4),
+                            children: [
+                              Text(
+                                asset?.name ?? 'Aset tidak ditemukan',
+                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  Text('Rak A-1', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                                  SizedBox(width: 8),
-                                  CircleAvatar(radius: 2.5, backgroundColor: Color(0xFF16A34A)),
-                                  SizedBox(width: 4),
-                                  Text('Tersedia: 3 Unit', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF16A34A))),
+                                  Flexible(
+                                    child: Text(
+                                      asset?.location ?? '-',
+                                      style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const CircleAvatar(radius: 2.5, backgroundColor: Color(0xFF16A34A)),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Tersedia: ${asset?.availableUnits ?? 0} Unit',
+                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF16A34A)),
+                                  ),
                                 ],
                               ),
                             ],
@@ -176,9 +253,12 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text('Jumlah Dipinjam', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                          Text('Maksimal 3 unit', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                        children: [
+                          const Text('Jumlah Dipinjam', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                          Text(
+                            'Maksimal ${asset?.availableUnits ?? 0} unit',
+                            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          ),
                         ],
                       ),
                       Container(
@@ -203,7 +283,8 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                             IconButton(
                               icon: const Icon(Icons.add, size: 16),
                               onPressed: () {
-                                if (_units < 3) setState(() => _units++);
+                                final maxUnits = asset?.availableUnits ?? 0;
+                                if (_units < maxUnits) setState(() => _units++);
                               },
                               splashRadius: 16,
                             ),
@@ -415,7 +496,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7).withOpacity(0.5),
+                      color: const Color(0xFFFEF3C7).withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
@@ -480,14 +561,17 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                     (v) => setState(() => _check3 = v!),
                   ),
                   const SizedBox(height: 6),
-                  CheckboxListTile(
-                    value: _check4,
-                    onChanged: (v) => setState(() => _check4 = v!),
-                    activeColor: AppColors.primary,
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Saya menyatakan bertanggung jawab penuh atas keutuhan aset selama periode peminjaman dan bersedia mengganti kerusakan sesuai SOP BEM.',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.35),
+                  Material(
+                    color: Colors.transparent,
+                    child: CheckboxListTile(
+                      value: _check4,
+                      onChanged: (v) => setState(() => _check4 = v!),
+                      activeColor: AppColors.primary,
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Saya menyatakan bertanggung jawab penuh atas keutuhan aset selama periode peminjaman dan bersedia mengganti kerusakan sesuai SOP BEM.',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.35),
+                      ),
                     ),
                   ),
                 ],
@@ -559,13 +643,16 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.borderLight),
       ),
-      child: CheckboxListTile(
-        value: value,
-        onChanged: onChanged,
-        activeColor: AppColors.primary,
-        contentPadding: EdgeInsets.zero,
-        title: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-        subtitle: Text(subtitle, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+      child: Material(
+        color: Colors.transparent,
+        child: CheckboxListTile(
+          value: value,
+          onChanged: onChanged,
+          activeColor: AppColors.primary,
+          contentPadding: EdgeInsets.zero,
+          title: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+          subtitle: Text(subtitle, style: const TextStyle(fontSize: 10.5, color: AppColors.textSecondary)),
+        ),
       ),
     );
   }
