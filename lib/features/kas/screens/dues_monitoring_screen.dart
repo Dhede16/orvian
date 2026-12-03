@@ -207,72 +207,34 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 2. Tagih Massal WA Button
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () async {
-                      final arrearsList = state.duesList.where((m) => m.status == 'Menunggak').toList();
-                      final names = arrearsList.map((e) => e.name).join(', ');
-                      final msg = 'Halo rekan pengurus BEM FT ($names), mohon melunasi iuran kas wajib bulan ${state.duesPeriod} sebesar Rp 25.000/bln melalui rekening Bank Mandiri atau Bendahara.';
-                      final launched = await WaLauncherService.openWhatsApp(message: msg);
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            launched
-                                ? 'Membuka WhatsApp untuk pengingat $arrearsMembers penunggak...'
-                                : 'Pesan tagihan WhatsApp disalin ke clipboard untuk $arrearsMembers penunggak.',
-                          ),
-                          backgroundColor: const Color(0xFF16A34A),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFF59E0B),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    icon: const Icon(Icons.send_rounded, size: 16),
-                    label: Text(
-                      'Tagih Massal WA ($arrearsMembers)',
-                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
-                    ),
-                  ),
+            // 2. Unggah Bukti Bayar Iuran Saya (KU-08)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  String filename = 'bukti_iuran_${DateTime.now().millisecondsSinceEpoch}.jpg';
+                  try {
+                    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+                    if (picked != null) filename = picked.name;
+                  } catch (_) {}
+                  state.submitDuesProof(state.currentUser.name, filename);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Bukti iuran ($filename) diunggah untuk verifikasi Bendahara.')),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                const SizedBox(width: 10),
-                Container(
-                  height: 48,
-                  width: 48,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: IconButton(
-                    tooltip: 'Unggah Bukti Bayar Iuran Saya (KU-08)',
-                    icon: const Icon(Icons.upload_file_rounded, color: AppColors.primary),
-                    onPressed: () async {
-                      String filename = 'bukti_iuran_${DateTime.now().millisecondsSinceEpoch}.jpg';
-                      try {
-                        final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-                        if (picked != null) filename = picked.name;
-                      } catch (_) {}
-                      state.submitDuesProof(state.currentUser.name, filename);
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Bukti iuran ($filename) diunggah untuk verifikasi Bendahara.')),
-                      );
-                    },
-                  ),
+                icon: const Icon(Icons.upload_file_rounded, size: 18),
+                label: const Text(
+                  'Unggah Bukti Bayar Iuran Saya',
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
                 ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              '• Template WhatsApp otomatis menyertakan QRIS & Nomor Rekening Kas',
-              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+              ),
             ),
             const SizedBox(height: 16),
 

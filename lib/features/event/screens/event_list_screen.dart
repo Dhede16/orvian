@@ -512,21 +512,21 @@ class _EventListScreenState extends State<EventListScreen> {
                 ],
                 const SizedBox(height: 22),
 
-                // 5. Section Agenda Mendatang
+                // 5. Section Agenda sesuai Tab Aktif
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
+                  children: [
                     Expanded(
                       child: Text(
-                        'Agenda Mendatang',
-                        style: TextStyle(
+                        'Agenda $statusFilter',
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
                         ),
                       ),
                     ),
-                    Text(
+                    const Text(
                       'Lihat Semua',
                       style: TextStyle(
                         fontSize: 13,
