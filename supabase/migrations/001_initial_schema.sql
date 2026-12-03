@@ -46,7 +46,7 @@ create table if not exists public.divisions (
 );
 
 -- 4. Members (user <-> organization <-> division + role)
--- Role: 'Admin / Ketua BEM', 'Bendahara', 'Ketua Divisi', 'Anggota'
+-- Role: 'Admin / Ketua UKM OLAHRAGA', 'Bendahara', 'Ketua Divisi', 'Anggota'
 create table if not exists public.members (
   id text primary key,
   user_id uuid references public.users(id) on delete set null,
@@ -242,7 +242,7 @@ create table if not exists public.items (
   available_units integer not null default 1,
   borrowed_units integer not null default 0,
   condition text not null default 'Baik', -- 'Baik' | 'Rusak ringan' | 'Rusak berat' | 'Hilang'
-  location text not null default 'Gudang BEM FT',
+  location text not null default 'Gudang UKM OLAHRAGA',
   photo_url text,
   is_locked boolean not null default false,
   updated_at timestamptz not null default now(),
@@ -347,24 +347,24 @@ create policy "Users upsert self" on public.users for all to authenticated using
 
 create policy "Orgs read authenticated" on public.organizations for select to authenticated using (true);
 create policy "Orgs write admin" on public.organizations for all to authenticated
-  using (public.has_org_role(id, array['Admin / Ketua BEM']))
-  with check (public.has_org_role(id, array['Admin / Ketua BEM']));
+  using (public.has_org_role(id, array['Admin / Ketua UKM OLAHRAGA']))
+  with check (public.has_org_role(id, array['Admin / Ketua UKM OLAHRAGA']));
 
 create policy "Divisions read org" on public.divisions for select to authenticated using (public.is_org_member(org_id));
 create policy "Divisions write admin" on public.divisions for all to authenticated
-  using (public.has_org_role(org_id, array['Admin / Ketua BEM']))
-  with check (public.has_org_role(org_id, array['Admin / Ketua BEM']));
+  using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']))
+  with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']));
 
 create policy "Members read org" on public.members for select to authenticated using (true);
 create policy "Members insert self or admin" on public.members for insert to authenticated
-  with check (user_id = auth.uid() or public.has_org_role(org_id, array['Admin / Ketua BEM']));
+  with check (user_id = auth.uid() or public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']));
 create policy "Members update admin" on public.members for update to authenticated
-  using (public.has_org_role(org_id, array['Admin / Ketua BEM']));
+  using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']));
 
 create policy "Events read org" on public.events for select to authenticated using (public.is_org_member(org_id));
 create policy "Events write lead" on public.events for all to authenticated
-  using (public.has_org_role(org_id, array['Admin / Ketua BEM', 'Ketua Divisi']))
-  with check (public.has_org_role(org_id, array['Admin / Ketua BEM', 'Ketua Divisi']));
+  using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']))
+  with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']));
 
 create policy "Event participants all org" on public.event_participants for all to authenticated using (true) with check (true);
 create policy "Event rundowns all org" on public.event_rundowns for all to authenticated using (true) with check (true);
@@ -372,15 +372,15 @@ create policy "Proposals org" on public.proposals for all to authenticated using
 
 create policy "Sessions read org" on public.attendance_sessions for select to authenticated using (public.is_org_member(org_id));
 create policy "Sessions write lead" on public.attendance_sessions for all to authenticated
-  using (public.has_org_role(org_id, array['Admin / Ketua BEM', 'Ketua Divisi']))
-  with check (public.has_org_role(org_id, array['Admin / Ketua BEM', 'Ketua Divisi']));
+  using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']))
+  with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']));
 
 create policy "Attendance records org" on public.attendance_records for all to authenticated using (true) with check (true);
 
 create policy "Accounts read org" on public.accounts for select to authenticated using (public.is_org_member(org_id));
 create policy "Accounts write bendahara" on public.accounts for all to authenticated
-  using (public.has_org_role(org_id, array['Bendahara', 'Admin / Ketua BEM']))
-  with check (public.has_org_role(org_id, array['Bendahara', 'Admin / Ketua BEM']));
+  using (public.has_org_role(org_id, array['Bendahara', 'Admin / Ketua UKM OLAHRAGA']))
+  with check (public.has_org_role(org_id, array['Bendahara', 'Admin / Ketua UKM OLAHRAGA']));
 
 -- Transactions: Append-only! Only Bendahara can insert; UPDATE/DELETE forbidden to preserve audit trail.
 create policy "Transactions read org" on public.transactions for select to authenticated using (public.is_org_member(org_id));
@@ -399,12 +399,12 @@ create policy "Dues payments org" on public.dues_payments for all to authenticat
 create policy "Reimbursements read org" on public.reimbursements for select to authenticated using (public.is_org_member(org_id));
 create policy "Reimbursements insert org" on public.reimbursements for insert to authenticated with check (public.is_org_member(org_id));
 create policy "Reimbursements approve admin_bendahara" on public.reimbursements for update to authenticated
-  using (public.has_org_role(org_id, array['Admin / Ketua BEM', 'Bendahara']));
+  using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Bendahara']));
 
 create policy "Items read org" on public.items for select to authenticated using (public.is_org_member(org_id));
 create policy "Items write lead" on public.items for all to authenticated
-  using (public.has_org_role(org_id, array['Admin / Ketua BEM', 'Ketua Divisi']))
-  with check (public.has_org_role(org_id, array['Admin / Ketua BEM', 'Ketua Divisi']));
+  using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']))
+  with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']));
 
 create policy "Loans org" on public.loans for all to authenticated
   using (public.is_org_member(org_id))
@@ -412,7 +412,7 @@ create policy "Loans org" on public.loans for all to authenticated
 
 create policy "Broadcasts read org" on public.broadcasts for select to authenticated using (public.is_org_member(org_id));
 create policy "Broadcasts insert lead" on public.broadcasts for insert to authenticated
-  with check (public.has_org_role(org_id, array['Admin / Ketua BEM', 'Ketua Divisi']));
+  with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']));
 
 create policy "Activity logs org" on public.activity_logs for all to authenticated
   using (public.is_org_member(org_id))
