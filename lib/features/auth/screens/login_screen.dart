@@ -434,7 +434,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 const Text(
-                                  'Mode Lokal SQLite / Supabase Cloud',
+                                  'Organisasi Mahasiswa',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: AppColors.textSecondary,
@@ -748,32 +748,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-
-              // Offline-first pill
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE0E7FF).withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    CircleAvatar(radius: 3.5, backgroundColor: AppColors.accent),
-                    SizedBox(width: 6),
-                    Text(
-                      'Offline-First Ready  •  Supabase Auth & SQLite Sync',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF3730A3),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
               // Academic attribution
               const Text(

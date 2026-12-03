@@ -335,8 +335,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: const [
-                                  Text('Arsitektur Offline-First', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                                  Text('SQLite Lokal ke Supabase Cloud', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                  Text('Status Sinkronisasi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                                  Text('Sinkronisasi Data Organisasi', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                                 ],
                               ),
                             ],

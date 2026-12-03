@@ -752,7 +752,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Hubungkan ke Supabase atau buat event baru di tab Event.',
+                          'Belum ada event tersedia. Buat event baru di tab Event.',
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                         ),

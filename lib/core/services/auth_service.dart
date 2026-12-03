@@ -61,11 +61,11 @@ class AuthService {
         role: (memberRow?['role'] ?? 'Anggota').toString(),
         division: (memberRow?['division_id'] ?? 'Divisi PSDM').toString(),
         photoUrl: '',
-        accessLevel: '${memberRow?['role'] ?? 'Anggota'} (Supabase Auth)',
+        accessLevel: '${memberRow?['role'] ?? 'Anggota'}',
       );
-      return AuthResult(success: true, message: 'Login Supabase berhasil!', user: profile);
+      return AuthResult(success: true, message: 'Login berhasil!', user: profile);
     } catch (e) {
-      return AuthResult(success: false, message: 'Gagal masuk ke Supabase: $e');
+      return AuthResult(success: false, message: 'Gagal masuk: $e');
     }
   }
 
@@ -96,9 +96,9 @@ class AuthService {
         role: 'Anggota',
         division: division,
         photoUrl: '',
-        accessLevel: 'Anggota (Mode Lokal SQLite)',
+        accessLevel: 'Anggota (Mode Lokal)',
       );
-      return AuthResult(success: true, message: 'Akun terdaftar di SQLite lokal!', user: profile);
+      return AuthResult(success: true, message: 'Akun terdaftar secara lokal!', user: profile);
     }
 
     try {
@@ -146,9 +146,9 @@ class AuthService {
         role: 'Anggota',
         division: division,
         photoUrl: '',
-        accessLevel: 'Anggota (Supabase Auth)',
+        accessLevel: 'Anggota',
       );
-      return AuthResult(success: true, message: 'Registrasi Supabase berhasil!', user: profile);
+      return AuthResult(success: true, message: 'Registrasi berhasil!', user: profile);
     } catch (e) {
       return AuthResult(success: false, message: 'Gagal mendaftar: $e');
     }
@@ -164,7 +164,7 @@ class AuthService {
     if (!SupabaseConfig.isConfigured || client == null) {
       return AuthResult(
         success: true,
-        message: 'Tautan reset kata sandi untuk $cleanEmail disiapkan (aktif penuh saat Supabase terhubung).',
+        message: 'Tautan reset kata sandi untuk $cleanEmail disiapkan.',
       );
     }
 

@@ -202,7 +202,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Sistem mencatat transaksi secara append-only. Jejak audit tersimpan permanen dan otomatis disinkronkan ke basis data SQLite-Supabase.',
+                          'Sistem mencatat transaksi secara append-only agar jejak audit tersimpan permanen dan aman.',
                           style: TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.35),
                         ),
                       ],
@@ -511,7 +511,7 @@ class _RecordTransactionScreenState extends State<RecordTransactionScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                _receiptPath != null ? 'Foto terlampir • Siap sinkron Supabase' : 'Pilih foto nota dari galeri',
+                                _receiptPath != null ? 'Foto terlampir • Siap diunggah' : 'Pilih foto nota dari galeri',
                                 style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                               ),
                             ],

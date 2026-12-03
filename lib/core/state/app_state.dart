@@ -38,7 +38,7 @@ class AppState extends ChangeNotifier {
   String currentInviteCode = '-';
   bool isOnline = true;
   String lastSync = 'Belum pernah sinkron';
-  String syncStatusLabel = 'Data Lokal Kosong';
+  String syncStatusLabel = 'Belum tersinkronisasi';
   bool notifRapatEnabled = true;
   bool notifKasEnabled = true;
 
@@ -106,7 +106,11 @@ class AppState extends ChangeNotifier {
     _syncService.startListening(
       onConnectivityChanged: (online) {
         isOnline = online;
-        syncStatusLabel = online ? 'Online • Siap Sinkron' : 'Mode Offline (SQLite)';
+        syncStatusLabel = online
+            ? (pendingSyncCount == 0 && lastSync != 'Belum pernah sinkron'
+                ? 'Sudah tersinkronisasi'
+                : 'Belum tersinkronisasi')
+            : 'Offline • Belum tersinkronisasi';
         notifyListeners();
       },
       onSyncCompleted: () async {
@@ -252,8 +256,8 @@ class AppState extends ChangeNotifier {
     lastSync = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} WIB';
     pendingSyncCount = await _db.countPendingAll();
     syncStatusLabel = result.success
-        ? (pendingSyncCount > 0 ? 'Menunggu ($pendingSyncCount)' : 'Tersinkron Penuh')
-        : 'Gagal Sinkron';
+        ? (pendingSyncCount > 0 ? 'Belum tersinkronisasi ($pendingSyncCount)' : 'Sudah tersinkronisasi')
+        : 'Belum tersinkronisasi';
     if (_db.isAvailable) {
       await _db.setMeta('last_sync', lastSync);
     }

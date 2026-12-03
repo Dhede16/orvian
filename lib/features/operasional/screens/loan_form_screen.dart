@@ -155,7 +155,7 @@ class _LoanFormScreenState extends State<LoanFormScreen> {
                         const Text('PROTOKOL LOGISTIK', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
                         const SizedBox(height: 2),
                         const Text(
-                          'Verifikasi fisik wajib dilakukan sebelum & sesudah peminjaman. Stok berkurang otomatis secara real-time di database SQLite-Supabase.',
+                          'Verifikasi fisik wajib dilakukan sebelum & sesudah peminjaman. Stok berkurang otomatis secara real-time di sistem.',
                           style: TextStyle(fontSize: 11, color: AppColors.textSecondary, height: 1.35),
                         ),
                       ],

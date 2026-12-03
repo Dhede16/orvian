@@ -95,19 +95,16 @@ class SyncService {
     try {
       final client = SupabaseConfig.client;
       if (!SupabaseConfig.isConfigured || client == null) {
-        final total = await _db.countTotalActiveRecords();
-        return SyncResult(
-          success: true,
-          pushedCount: 0,
-          pulledCount: total,
-          message: 'SQLite lokal aktif ($total catatan). Isi SUPABASE_URL & SUPABASE_ANON_KEY untuk sinkronisasi cloud.',
+        return const SyncResult(
+          success: false,
+          message: 'Belum tersinkronisasi (koneksi server belum dikonfigurasi).',
         );
       }
 
       if (client.auth.currentSession == null) {
         return const SyncResult(
           success: false,
-          message: 'Mode tamu/offline: login akun Supabase untuk sinkronisasi cloud.',
+          message: 'Belum tersinkronisasi (silakan login akun terlebih dahulu).',
         );
       }
 
@@ -191,8 +188,8 @@ class SyncService {
         pulledCount: pulled,
         conflictReviewCount: conflicts,
         message: conflicts > 0
-            ? 'Sinkronisasi SQLite ⇌ Supabase selesai ($pushed dikirim, $conflicts peminjaman perlu ditinjau).'
-            : 'Sinkronisasi SQLite ⇌ Supabase berhasil! ($pushed dikirim, $pulled dimuat).',
+            ? 'Sudah tersinkronisasi ($pushed dikirim, $conflicts peminjaman perlu ditinjau).'
+            : 'Sudah tersinkronisasi ($pushed dikirim, $pulled dimuat).',
       );
     } finally {
       _isSyncing = false;

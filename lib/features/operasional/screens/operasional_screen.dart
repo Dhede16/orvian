@@ -715,10 +715,18 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
-                children: const [
-                  CircleAvatar(radius: 3.5, backgroundColor: Color(0xFFD97706)),
-                  SizedBox(width: 6),
-                  Text('Offline-Ready  •  SQLite ⇌ Supabase', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                children: [
+                  CircleAvatar(
+                    radius: 3.5,
+                    backgroundColor: state.syncStatusLabel == 'Sudah tersinkronisasi'
+                        ? const Color(0xFF16A34A)
+                        : const Color(0xFFD97706),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    state.syncStatusLabel,
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  ),
                 ],
               ),
               Row(

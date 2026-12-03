@@ -137,7 +137,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Anda sedang offline • Perubahan disimpan ke SQLite (${state.pendingSyncCount} menunggu sinkron)',
+                          'Anda sedang offline • Belum tersinkronisasi (${state.pendingSyncCount} data menunggu)',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
