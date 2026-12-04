@@ -30,7 +30,6 @@ Proyek ini masih dalam tahap pengembangan. Mode lokal dan beberapa alur UI dapat
 - Memfilter transaksi dan membuat laporan PDF.
 - Memantau iuran anggota, status pembayaran, dan bukti yang dipilih.
 - Mengajukan dan memproses reimburse sesuai peran pengguna.
-- Membuka WhatsApp untuk mengirim pengingat pembayaran.
 
 ### Presensi dan inventaris
 
@@ -43,7 +42,6 @@ Proyek ini masih dalam tahap pengembangan. Mode lokal dan beberapa alur UI dapat
 
 - Menyusun pengumuman dengan target dan tingkat prioritas.
 - Menyimpan broadcast dan membuat notifikasi di dalam aplikasi jika opsi notifikasi lokal diaktifkan.
-- Membuka WhatsApp dengan teks pesan yang sudah disiapkan.
 
 ## Teknologi
 
@@ -61,7 +59,7 @@ Siapkan:
 1. Flutter SDK dengan Dart yang memenuhi batas di [`pubspec.yaml`](pubspec.yaml), yaitu Dart 3.13.4 atau lebih baru.
 2. Android Studio dan Android SDK jika ingin menjalankan aplikasi di emulator atau perangkat Android.
 3. Perangkat Android dengan kamera untuk mencoba pemindaian QR. Berikan izin kamera saat diminta.
-4. Koneksi internet jika ingin menggunakan Supabase atau membuka WhatsApp.
+4. Koneksi internet jika ingin menggunakan Supabase.
 5. Proyek Supabase hanya jika membutuhkan autentikasi dan sinkronisasi server. Mode lokal tidak memerlukannya.
 
 Periksa instalasi Flutter dan perangkat yang tersedia:
@@ -119,7 +117,7 @@ Migrasi menyiapkan tabel, kebijakan Row Level Security, dan bucket Storage. Sebe
 - Kode penyimpanan lokal melewati SQLite pada web. Tanpa Supabase, data web hanya berada di memori dan tidak bertahan setelah aplikasi dimuat ulang.
 - Tombol demo mengganti peran untuk uji coba. Tombol itu bukan pengganti autentikasi atau manajemen akun produksi.
 - Pemilih berkas proposal dan bukti saat ini belum mengunggah isi berkas ke Supabase Storage. Beberapa alur hanya mencatat nama atau path berkas.
-- Opsi broadcast membuat notifikasi lokal dalam aplikasi. Integrasi push notification jarak jauh belum disiapkan. WhatsApp dibuka dengan pesan yang sudah diisi, lalu pengguna mengirimkannya sendiri.
+- Opsi broadcast membuat notifikasi lokal dalam aplikasi. Integrasi push notification jarak jauh belum disiapkan.
 - Migrasi dan seed Supabase merupakan titik awal pengembangan. Uji ulang izin kamera, autentikasi, kebijakan akses, sinkronisasi, dan penyimpanan berkas sebelum penggunaan organisasi.
 
 ## Pengujian dan pemeriksaan

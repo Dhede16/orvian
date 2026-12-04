@@ -3,7 +3,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/services/rbac_service.dart';
-import '../../../core/services/wa_launcher_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/models/app_models.dart';
@@ -162,32 +161,6 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
                           ),
                         ],
                       ),
-                      // Circular gauge
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox(
-                            width: 54,
-                            height: 54,
-                            child: CircularProgressIndicator(
-                              value: progress,
-                              strokeWidth: 6,
-                              backgroundColor: Colors.white24,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Color(0xFFF59E0B),
-                              ),
-                            ),
-                          ),
-                          Text(
-                            '${(progress * 100).round()}%',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -301,7 +274,7 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 2. Unggah Bukti Bayar Iuran Saya (KU-08)
+            // 2. Unggah Bukti Bayar Iuran Saya
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -602,49 +575,6 @@ class _DuesMonitoringScreenState extends State<DuesMonitoringScreen> {
             Row(
               children: [
                 if (member.status == 'Menunggak') ...[
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final msg =
-                            'Halo ${member.name}, pengingat iuran kas wajib ${AppState().currentOrg} sebesar ${currencyFormat.format(member.amount)} (${member.unpaidMonths} bulan). Mohon segera konfirmasi ke Bendahara ya!';
-                        final ok = await WaLauncherService.openWhatsApp(
-                          phone: member.phone,
-                          message: msg,
-                        );
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              ok
-                                  ? 'Membuka WhatsApp untuk ${member.name}'
-                                  : 'Pesan WA untuk ${member.name} disalin ke clipboard.',
-                            ),
-                          ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: const Color(0xFFEFF6FF),
-                        side: BorderSide.none,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      icon: const Icon(
-                        Icons.chat_outlined,
-                        size: 14,
-                        color: AppColors.primary,
-                      ),
-                      label: const Text(
-                        'Tagih WA',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: () {

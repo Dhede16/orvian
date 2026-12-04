@@ -199,8 +199,6 @@ class _QrAttendanceSheetState extends State<QrAttendanceSheet> {
                         'Token berganti tiap 60 dtk',
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF92400E)),
                       ),
-                      const SizedBox(width: 8),
-                      StatusBadge.gray('PR-04'),
                     ],
                   ),
                 ],

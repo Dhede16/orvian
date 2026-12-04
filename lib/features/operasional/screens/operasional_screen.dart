@@ -66,7 +66,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Ajukan Izin Tidak Hadir (PR-07)'),
+        title: const Text('Ajukan Izin Tidak Hadir'),
         content: TextField(
           controller: reasonCtrl,
           maxLines: 2,
@@ -106,7 +106,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Buka Sesi Presensi Baru (PR-01)'),
+        title: const Text('Buka Sesi Presensi Baru'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -140,7 +140,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Arsip Sesi Presensi (PR-06)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            const Text('Arsip Sesi Presensi', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             ...state.attendanceSessions.map(
               (s) => ListTile(
@@ -185,7 +185,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
                   DropdownMenuItem(value: 'Hilang', child: Text('Hilang (Kunci Aset)')),
                 ],
                 onChanged: (v) => setDlg(() => selectedCondition = v ?? 'Baik'),
-                decoration: const InputDecoration(labelText: 'Kondisi Fisik Saat Kembali (IN-05)'),
+                decoration: const InputDecoration(labelText: 'Kondisi Fisik Saat Kembali'),
               ),
             ],
           ),
@@ -219,7 +219,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
           controller: ctrl,
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('Riwayat & Peminjaman Aktif (IN-07)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            const Text('Riwayat & Peminjaman Aktif', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
             ...state.loanRecords.map(
               (loan) => ListTile(
@@ -254,7 +254,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
-          title: const Text('Tambah Aset Inventaris (IN-01)'),
+          title: const Text('Tambah Aset Inventaris'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -752,7 +752,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
                 Text('Ringkasan Status Aset', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800)),
               ],
             ),
-            StatusBadge.gray('Regulasi IN-01/07'),
+            StatusBadge.gray('Regulasi'),
           ],
         ),
         const SizedBox(height: 12),
@@ -797,7 +797,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
                     children: const [
                       Icon(Icons.assignment_add, color: Colors.white, size: 20),
                       SizedBox(height: 10),
-                      Text('LAYANAN IN-02', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
+                      Text('LAYANAN', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
                       SizedBox(height: 2),
                       Text('Form Pinjam Aset', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
                     ],
@@ -821,7 +821,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
                     children: const [
                       Icon(Icons.fact_check_outlined, color: Colors.white, size: 20),
                       SizedBox(height: 10),
-                      Text('INSPEKSI IN-04', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
+                      Text('INSPEKSI', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white70)),
                       SizedBox(height: 2),
                       Text('Cek Pengembalian', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white)),
                     ],
@@ -855,7 +855,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
             ),
             const SizedBox(width: 8),
             IconButton(
-              tooltip: 'Pindai QR Aset (IN-09)',
+              tooltip: 'Pindai QR Aset',
               icon: const Icon(Icons.qr_code_scanner_rounded, color: AppColors.primary),
               onPressed: () async {
                 final code = await Navigator.of(context).push<String>(
@@ -1081,7 +1081,7 @@ class _OperasionalScreenState extends State<OperasionalScreen> {
                   SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Terkunci sesuai Klausul IN-08: Aset dalam perbaikan tidak dapat dipinjam.',
+                      'Aset dalam perbaikan tidak dapat dipinjam.',
                       style: TextStyle(fontSize: 10.5, color: Color(0xFF991B1B)),
                     ),
                   ),

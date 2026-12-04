@@ -925,7 +925,6 @@ class BroadcastItem {
   final String senderName;
   final String sentAtText;
   final bool pushEnabled;
-  final bool waEnabled;
 
   const BroadcastItem({
     required this.id,
@@ -937,7 +936,6 @@ class BroadcastItem {
     required this.senderName,
     required this.sentAtText,
     this.pushEnabled = true,
-    this.waEnabled = false,
   });
 
   Map<String, dynamic> toMap() => {
@@ -950,7 +948,6 @@ class BroadcastItem {
         'sender_name': senderName,
         'sent_at': sentAtText,
         'push_enabled': pushEnabled ? 1 : 0,
-        'wa_enabled': waEnabled ? 1 : 0,
       };
 
   factory BroadcastItem.fromMap(Map<String, dynamic> map) => BroadcastItem(
@@ -963,7 +960,6 @@ class BroadcastItem {
         senderName: (map['sender_name'] ?? 'Pengurus').toString(),
         sentAtText: (map['sent_at'] ?? 'Baru saja').toString(),
         pushEnabled: map['push_enabled'] == true || map['push_enabled'] == 1,
-        waEnabled: map['wa_enabled'] == true || map['wa_enabled'] == 1,
       );
 }
 

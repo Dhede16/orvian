@@ -2,7 +2,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/models/app_models.dart';
-import '../../../core/services/wa_launcher_service.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -345,14 +344,6 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          Text(
-                            'EV-09 / UM-05',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -677,45 +668,7 @@ class _ProposalTrackingScreenState extends State<ProposalTrackingScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  height: 44,
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      await WaLauncherService.openWhatsApp(
-                        message:
-                            'Yth. Pembina / WD III, mohon persetujuan ${activeProp.title} (Tenggat: ${activeProp.deadline}). Terima kasih.',
-                      );
-                      if (!mounted) return;
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Pesan WhatsApp reminder Pembina & WD III disiapkan!',
-                          ),
-                        ),
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFEF3C7),
-                      side: BorderSide.none,
-                    ),
-                    icon: const Icon(
-                      Icons.chat_outlined,
-                      size: 16,
-                      color: Color(0xFFB45309),
-                    ),
-                    label: const Text(
-                      'Reminder Pembina / WD III via WA',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF92400E),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
               ],
             ),
           ),

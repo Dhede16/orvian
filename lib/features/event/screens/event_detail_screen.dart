@@ -348,7 +348,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ],
               ),
             ),
-            // 3. Perhatian Tenggat Berkas Banner (EV-09)
+            // 3. Perhatian Tenggat Berkas Banner
             if (widget.event.reminderTag != null || widget.event.revisionTag != null) ...[
               const SizedBox(height: 14),
               Container(
@@ -374,7 +374,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text(
-                          'Perhatian Tenggat Berkas (EV-09)',
+                          'Perhatian Tenggat Berkas',
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF991B1B)),
                         ),
                       ),
@@ -527,7 +527,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: const [
-                            Text('Realisasi Kas (EV-06)', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                            Text('Realisasi Kas', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                             Icon(Icons.payments_outlined, size: 16, color: Color(0xFFD97706)),
                           ],
                         ),

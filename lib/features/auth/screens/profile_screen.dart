@@ -570,7 +570,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // 6. Log Aktivitas Terakhir (Audit UM-10)
+                // 6. Log Aktivitas Terakhir
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -584,7 +584,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Log Aktivitas Terakhir (Audit UM-10)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                          const Text('Log Aktivitas Terakhir', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
                           Text('${state.activityLogs.length} Catatan', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary)),
                         ],
                       ),

@@ -144,23 +144,6 @@ class _KasScreenState extends State<KasScreen> {
                               ],
                             ),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF59E0B),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: const [
-                                Icon(Icons.trending_up_rounded, size: 13, color: Colors.white),
-                                SizedBox(width: 4),
-                                Text(
-                                  '+18.4% bln ini',
-                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
-                                ),
-                              ],
-                            ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -411,24 +394,6 @@ class _KasScreenState extends State<KasScreen> {
                                 );
                               },
                               style: OutlinedButton.styleFrom(
-                                backgroundColor: const Color(0xFFF0FDF4),
-                                side: const BorderSide(color: Color(0xFFBBF7D0)),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                padding: const EdgeInsets.symmetric(vertical: 10),
-                              ),
-                              icon: const Icon(Icons.chat_outlined, size: 16, color: Color(0xFF16A34A)),
-                              label: const Text('Reminder WA', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF16A34A))),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (_) => const DuesMonitoringScreen()),
-                                );
-                              },
-                              style: OutlinedButton.styleFrom(
                                 backgroundColor: const Color(0xFFEFF6FF),
                                 side: BorderSide.none,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -445,12 +410,12 @@ class _KasScreenState extends State<KasScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // 3b. Pengajuan Reimburse (KU-09)
+                // 3b. Pengajuan Reimburse
                 if (state.reimbursements.isNotEmpty) ...[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Pengajuan Reimburse (KU-09)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                      const Text('Pengajuan Reimburse', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                       TextButton(
                         onPressed: () {
                           Navigator.of(context).push(

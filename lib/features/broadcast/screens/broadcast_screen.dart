@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../core/services/rbac_service.dart';
-import '../../../core/services/wa_launcher_service.dart';
 import '../../../core/state/app_state.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -20,7 +19,6 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
   final TextEditingController _contentController = TextEditingController();
 
   bool _pushEnabled = true;
-  bool _waBotEnabled = true;
 
   @override
   void dispose() {
@@ -29,7 +27,7 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
     super.dispose();
   }
 
-  Future<void> _sendBroadcast() async {
+  void _sendBroadcast() {
     final state = AppState();
     if (!RbacService.canSendBroadcast(state.currentUser.role)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -58,20 +56,11 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
       target: targets[_selectedTarget],
       priority: priorities[_selectedPriority],
       pushEnabled: _pushEnabled,
-      waEnabled: _waBotEnabled,
     );
 
-    final whatsappOpened = !_waBotEnabled ||
-        await WaLauncherService.openWhatsApp(message: '*[$title]*\n\n$content');
-
-    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _waBotEnabled && !whatsappOpened
-              ? 'Broadcast disimpan. WhatsApp tidak terbuka, pesan disalin ke clipboard.'
-              : 'Broadcast disimpan.',
-        ),
+      const SnackBar(
+        content: Text('Broadcast disimpan.'),
         backgroundColor: AppColors.success,
       ),
     );
@@ -203,17 +192,6 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(6)),
-                        child: Row(
-                          children: const [
-                            Icon(Icons.chat_outlined, size: 12, color: Color(0xFF16A34A)),
-                            SizedBox(width: 4),
-                            Text('WhatsApp Bot', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF16A34A))),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
                 ],
@@ -253,29 +231,6 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
               ],
             ),
             const SizedBox(height: 10),
-
-            // Note warning
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFFDE68A)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.bolt_rounded, size: 16, color: Color(0xFFD97706)),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      'Terkirim langsung via Notifikasi Aplikasi & WhatsApp ${AppState().currentOrg}.',
-                      style: const TextStyle(fontSize: 10.5, color: Color(0xFF92400E)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
 
             // 4. Prioritas & Sifat Pengumuman
             const Text('Prioritas & Sifat Pengumuman', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
@@ -388,15 +343,6 @@ class _BroadcastScreenState extends State<BroadcastScreen> {
                     onChanged: (v) => setState(() => _pushEnabled = v),
                     title: const Text('Notifikasi aplikasi', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
                     subtitle: const Text('Tampilkan di pusat notifikasi ORVIAN', style: TextStyle(fontSize: 11)),
-                    activeThumbColor: AppColors.primary,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                  const Divider(height: 1),
-                  SwitchListTile(
-                    value: _waBotEnabled,
-                    onChanged: (v) => setState(() => _waBotEnabled = v),
-                    title: const Text('Salinan ke Grup WhatsApp', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Buka WhatsApp dengan isi pesan', style: TextStyle(fontSize: 11)),
                     activeThumbColor: AppColors.primary,
                     contentPadding: EdgeInsets.zero,
                   ),

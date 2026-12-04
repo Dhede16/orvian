@@ -901,7 +901,6 @@ class AppState extends ChangeNotifier {
     required String target,
     required String priority,
     bool pushEnabled = true,
-    bool waEnabled = false,
   }) {
     final item = BroadcastItem(
       id: 'BC-${DateTime.now().millisecondsSinceEpoch}',
@@ -913,7 +912,6 @@ class AppState extends ChangeNotifier {
       senderName: currentUser.name,
       sentAtText: _nowTimeLabel(),
       pushEnabled: pushEnabled,
-      waEnabled: waEnabled,
     );
     broadcasts.insert(0, item);
     if (pushEnabled) {
