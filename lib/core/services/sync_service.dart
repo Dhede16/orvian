@@ -198,7 +198,7 @@ class SyncService {
 
   Map<String, dynamic> _sanitizeForSupabase(String table, Map<String, dynamic> raw) {
     final copy = Map<String, dynamic>.from(raw);
-    for (final boolKey in ['is_priority', 'has_receipt', 'is_locked', 'push_enabled', 'wa_enabled', 'is_deleted']) {
+    for (final boolKey in ['is_priority', 'has_receipt', 'is_locked', 'push_enabled', 'is_deleted']) {
       if (copy.containsKey(boolKey) && copy[boolKey] is int) {
         copy[boolKey] = copy[boolKey] == 1;
       }

@@ -279,7 +279,6 @@ create table if not exists public.broadcasts (
   priority text not null default 'Umum',
   sender_name text not null,
   push_enabled boolean not null default true,
-  wa_enabled boolean not null default false,
   sent_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   is_deleted boolean not null default false

@@ -96,6 +96,7 @@ Pada halaman login, tombol **Demo Ketua** dan **Demo Bendahara** membuka aplikas
 ## Menghubungkan Supabase
 
 Supabase bersifat opsional. Tanpa konfigurasi, aplikasi tidak menginisialisasi klien Supabase.
+Panduan setup lengkap ada di [database_setup.md](database_setup.md).
 
 1. Buat proyek Supabase.
 2. Buka SQL Editor pada proyek tersebut, lalu jalankan [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql).
