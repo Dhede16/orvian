@@ -100,12 +100,13 @@ Panduan setup lengkap ada di [database_setup.md](database_setup.md).
 
 1. Buat proyek Supabase.
 2. Buka SQL Editor pada proyek tersebut, lalu jalankan [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql).
-3. Jika membutuhkan data awal organisasi, akun kas, event, dan inventaris, jalankan [`supabase/seed.sql`](supabase/seed.sql). Seed ini berisi data contoh, bukan data organisasi Anda.
+3. Jalankan [`supabase/seed.sql`](supabase/seed.sql) agar organisasi dan kode undangan tersedia untuk registrasi. Seed juga berisi contoh akun kas, event, dan inventaris; ganti data contoh sebelum penggunaan sungguhan.
 4. Aktifkan metode autentikasi email dan kata sandi yang akan digunakan.
-5. Jalankan aplikasi dengan URL proyek dan publishable/anon key:
+5. Salin `.env.example` menjadi `.env`, isi URL dan publishable/anon key dari proyek yang sama, lalu jalankan:
 
-```shell
-flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+```powershell
+Copy-Item .env.example .env
+flutter run -d chrome --dart-define-from-file=.env
 ```
 
 Gunakan publishable/anon key untuk aplikasi klien. Jangan pernah memasukkan `service_role` key ke dalam aplikasi, perintah build yang dibagikan, atau repositori.

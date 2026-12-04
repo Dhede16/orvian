@@ -306,7 +306,7 @@ returns boolean as $$
       and m.user_id = auth.uid()
       and m.is_deleted = false
   );
-$$ language sql security definer stable;
+$$ language sql security definer stable set search_path = '';
 
 create or replace function public.has_org_role(target_org_id text, allowed_roles text[])
 returns boolean as $$
@@ -317,7 +317,54 @@ returns boolean as $$
       and m.role = any(allowed_roles)
       and m.is_deleted = false
   );
-$$ language sql security definer stable;
+$$ language sql security definer stable set search_path = '';
+
+create or replace function public.is_event_org_member(target_event_id text)
+returns boolean as $$
+  select exists (
+    select 1 from public.events e
+    where e.id = target_event_id
+      and public.is_org_member(e.org_id)
+  );
+$$ language sql security definer stable set search_path = '';
+
+create or replace function public.is_session_org_member(target_session_id text)
+returns boolean as $$
+  select exists (
+    select 1 from public.attendance_sessions s
+    where s.id = target_session_id
+      and public.is_org_member(s.org_id)
+  );
+$$ language sql security definer stable set search_path = '';
+
+create or replace function public.handle_orvian_auth_user()
+returns trigger as $$
+declare
+  target_org_id text;
+  member_name text := coalesce(new.raw_user_meta_data ->> 'name', '');
+  member_nim text := coalesce(new.raw_user_meta_data ->> 'nim', '');
+begin
+  select o.id into target_org_id
+  from public.organizations o
+  where upper(o.invite_code) = upper(trim(coalesce(new.raw_user_meta_data ->> 'invite_code', '')));
+
+  if target_org_id is null then
+    raise exception 'Invalid organization invite code';
+  end if;
+
+  insert into public.users (id, name, nim, email)
+  values (new.id, member_name, member_nim, coalesce(new.email, ''));
+
+  insert into public.members (id, user_id, org_id, name, nim, email, role, status)
+  values ('mem-' || new.id::text, new.id, target_org_id, member_name, member_nim, coalesce(new.email, ''), 'Anggota', 'Aktif');
+
+  return new;
+end;
+$$ language plpgsql security definer set search_path = '';
+
+create trigger on_orvian_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_orvian_auth_user();
 
 -- Enable RLS on all tables
 alter table public.users enable row level security;
@@ -340,11 +387,33 @@ alter table public.loans enable row level security;
 alter table public.broadcasts enable row level security;
 alter table public.activity_logs enable row level security;
 
--- Basic Authenticated + Role-Based Policies
-create policy "Users read all authenticated" on public.users for select to authenticated using (true);
-create policy "Users upsert self" on public.users for all to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table
+  public.users,
+  public.organizations,
+  public.divisions,
+  public.members,
+  public.events,
+  public.event_participants,
+  public.event_rundowns,
+  public.proposals,
+  public.attendance_sessions,
+  public.attendance_records,
+  public.accounts,
+  public.transactions,
+  public.dues,
+  public.dues_payments,
+  public.reimbursements,
+  public.items,
+  public.loans,
+  public.broadcasts,
+  public.activity_logs
+to authenticated;
 
-create policy "Orgs read authenticated" on public.organizations for select to authenticated using (true);
+-- Basic Authenticated + Role-Based Policies
+create policy "Users read self" on public.users for select to authenticated using (auth.uid() = id);
+
+create policy "Orgs read member" on public.organizations for select to authenticated using (public.is_org_member(id));
 create policy "Orgs write admin" on public.organizations for all to authenticated
   using (public.has_org_role(id, array['Admin / Ketua UKM OLAHRAGA']))
   with check (public.has_org_role(id, array['Admin / Ketua UKM OLAHRAGA']));
@@ -354,19 +423,25 @@ create policy "Divisions write admin" on public.divisions for all to authenticat
   using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']))
   with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']));
 
-create policy "Members read org" on public.members for select to authenticated using (true);
-create policy "Members insert self or admin" on public.members for insert to authenticated
-  with check (user_id = auth.uid() or public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']));
+create policy "Members read org" on public.members for select to authenticated
+  using (user_id = auth.uid() or public.is_org_member(org_id));
+create policy "Members insert admin" on public.members for insert to authenticated
+  with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']));
 create policy "Members update admin" on public.members for update to authenticated
-  using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']));
+  using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']))
+  with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA']));
 
 create policy "Events read org" on public.events for select to authenticated using (public.is_org_member(org_id));
 create policy "Events write lead" on public.events for all to authenticated
   using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']))
   with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']));
 
-create policy "Event participants all org" on public.event_participants for all to authenticated using (true) with check (true);
-create policy "Event rundowns all org" on public.event_rundowns for all to authenticated using (true) with check (true);
+create policy "Event participants org" on public.event_participants for all to authenticated
+  using (public.is_event_org_member(event_id))
+  with check (public.is_event_org_member(event_id));
+create policy "Event rundowns org" on public.event_rundowns for all to authenticated
+  using (public.is_event_org_member(event_id))
+  with check (public.is_event_org_member(event_id));
 create policy "Proposals org" on public.proposals for all to authenticated using (public.is_org_member(org_id)) with check (public.is_org_member(org_id));
 
 create policy "Sessions read org" on public.attendance_sessions for select to authenticated using (public.is_org_member(org_id));
@@ -374,7 +449,9 @@ create policy "Sessions write lead" on public.attendance_sessions for all to aut
   using (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']))
   with check (public.has_org_role(org_id, array['Admin / Ketua UKM OLAHRAGA', 'Ketua Divisi']));
 
-create policy "Attendance records org" on public.attendance_records for all to authenticated using (true) with check (true);
+create policy "Attendance records org" on public.attendance_records for all to authenticated
+  using (public.is_session_org_member(session_id))
+  with check (public.is_session_org_member(session_id));
 
 create policy "Accounts read org" on public.accounts for select to authenticated using (public.is_org_member(org_id));
 create policy "Accounts write bendahara" on public.accounts for all to authenticated
@@ -422,9 +499,12 @@ insert into storage.buckets (id, name, public) values
   ('receipts', 'receipts', false),
   ('proposals', 'proposals', false),
   ('lpj', 'lpj', false),
-  ('items', 'items', true),
-  ('avatars', 'avatars', true)
-on conflict (id) do nothing;
+  ('items', 'items', false),
+  ('avatars', 'avatars', false)
+on conflict (id) do update set public = false;
 
-create policy "Authenticated read storage" on storage.objects for select to authenticated using (true);
-create policy "Authenticated upload storage" on storage.objects for insert to authenticated with check (true);
+create policy "Users access own storage objects" on storage.objects for all to authenticated
+  using (bucket_id in ('receipts', 'proposals', 'lpj', 'items', 'avatars')
+    and (storage.foldername(name))[1] = auth.uid()::text)
+  with check (bucket_id in ('receipts', 'proposals', 'lpj', 'items', 'avatars')
+    and (storage.foldername(name))[1] = auth.uid()::text);

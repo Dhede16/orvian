@@ -105,38 +105,16 @@ class AuthService {
       final response = await client.auth.signUp(
         email: cleanEmail,
         password: password,
-        data: {'name': cleanName, 'nim': nim.trim()},
+        data: {
+          'name': cleanName,
+          'nim': nim.trim(),
+          'invite_code': inviteCode.trim().toUpperCase(),
+        },
       );
       final authUser = response.user;
       if (authUser == null) {
         return const AuthResult(success: false, message: 'Registrasi gagal.');
       }
-
-      final org = await client
-          .from('organizations')
-          .select('id')
-          .eq('invite_code', inviteCode.trim().toUpperCase())
-          .maybeSingle();
-
-      final orgId = (org?['id'] ?? 'org-bemft-2025').toString();
-
-      await client.from('users').upsert({
-        'id': authUser.id,
-        'name': cleanName,
-        'nim': nim.trim(),
-        'email': cleanEmail,
-      });
-
-      await client.from('members').upsert({
-        'id': 'mem-${authUser.id}',
-        'user_id': authUser.id,
-        'org_id': orgId,
-        'name': cleanName,
-        'nim': nim.trim(),
-        'email': cleanEmail,
-        'role': 'Anggota',
-        'status': 'Aktif',
-      });
 
       final profile = UserProfile(
         id: authUser.id,
