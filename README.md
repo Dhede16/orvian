@@ -57,10 +57,11 @@ Proyek ini masih dalam tahap pengembangan. Mode lokal dan beberapa alur UI dapat
 Siapkan:
 
 1. Flutter SDK dengan Dart yang memenuhi batas di [`pubspec.yaml`](pubspec.yaml), yaitu Dart 3.13.4 atau lebih baru.
-2. Android Studio dan Android SDK jika ingin menjalankan aplikasi di emulator atau perangkat Android.
-3. Perangkat Android dengan kamera untuk mencoba pemindaian QR. Berikan izin kamera saat diminta.
-4. Koneksi internet jika ingin menggunakan Supabase.
-5. Proyek Supabase hanya jika membutuhkan autentikasi dan sinkronisasi server. Mode lokal tidak memerlukannya.
+2. Visual Studio 2022 dengan workload **Desktop development with C++**, termasuk MSVC, CMake tools, dan Windows SDK jika ingin build untuk Windows.
+3. Android Studio dan Android SDK jika ingin menjalankan aplikasi di emulator atau perangkat Android.
+4. Perangkat Android dengan kamera untuk mencoba pemindaian QR. Berikan izin kamera saat diminta.
+5. Koneksi internet jika ingin menggunakan Supabase.
+6. Proyek Supabase hanya jika membutuhkan autentikasi dan sinkronisasi server. Mode lokal tidak memerlukannya.
 
 Periksa instalasi Flutter dan perangkat yang tersedia:
 
@@ -90,6 +91,22 @@ Untuk menjalankan versi web di Chrome:
 ```shell
 flutter run -d chrome
 ```
+
+Untuk menjalankan aplikasi Windows:
+
+```shell
+flutter run -d windows
+```
+
+Build release Windows:
+
+```powershell
+flutter build windows --release
+$release = 'build\windows\x64\runner\Release'
+Copy-Item "$release\*" -Destination . -Recurse -Force
+```
+
+Build menghasilkan `orvian.exe` di `build\windows\x64\runner\Release`. Perintah salin menaruh executable beserta DLL dan folder `data` yang dibutuhkan di root proyek. Biarkan berkas pendukung tersebut tetap di samping `orvian.exe`.
 
 Pada halaman login, tombol **Demo Ketua** dan **Demo Bendahara** membuka aplikasi dengan peran uji coba. Tombol tersebut melewati autentikasi backend dan hanya ditujukan untuk demonstrasi. Instalasi baru dapat menampilkan daftar kosong karena data contoh tidak otomatis dimasukkan ke SQLite lokal.
 
