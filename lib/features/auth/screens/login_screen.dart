@@ -91,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final nimCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
     final passCtrl = TextEditingController();
-    final codeCtrl = TextEditingController(text: 'UKMOLAHRAGA25');
+    final codeCtrl = TextEditingController(text: 'UKM OLAHRAGA');
 
     showModalBottomSheet(
       context: context,
@@ -425,7 +425,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  AppState().organizations.isEmpty ? 'UKM OLAHRAGA (Demo)' : AppState().currentOrg,
+                                  AppState().organizations.isEmpty ? 'UKM OLAHRAGA' : AppState().currentOrg,
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
